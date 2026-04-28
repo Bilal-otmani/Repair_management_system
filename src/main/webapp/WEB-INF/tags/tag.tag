@@ -94,7 +94,7 @@
                     </p>
                 </div>
             </div>
-            <a href="${pageContext.request.contextPath}/logout"
+            <a href="${pageContext.request.contextPath}/signout"
                class="block w-full text-center bg-red-600 hover:bg-red-700 text-white py-2 rounded transition">
                 Déconnexion
             </a>

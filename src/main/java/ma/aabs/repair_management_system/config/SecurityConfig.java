@@ -24,20 +24,34 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        // AJOUTEZ "/WEB-INF/views/**" ICI
-                        .requestMatchers("/", "/login", "/register", "/logout", "/css/**", "/js/**", "/images/**", "/webjars/**", "/error", "/WEB-INF/views/**").permitAll()
+                        // Routes publiques (accessibles sans authentification)
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/register",
+                                "/logout",
+                                "/signout",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/webjars/**",
+                                "/error",
+                                "/WEB-INF/views/**",
+                                "/forgot-password",
+                                "/reset-password"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .loginProcessingUrl("/login") // Spring Security intercepte le POST /login
-                        .usernameParameter("usernameOrEmail") // Doit correspondre au 'path' de votre form:input
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("usernameOrEmail")
                         .passwordParameter("password")
                         .defaultSuccessUrl("/dashboard", true)
-                        .failureUrl("/login?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout
+                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout=true")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")

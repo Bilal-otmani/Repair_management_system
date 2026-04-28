@@ -3,6 +3,8 @@ package ma.aabs.repair_management_system.controller;
 import jakarta.validation.Valid;
 import ma.aabs.repair_management_system.dto.ChangePasswordRequest;
 import ma.aabs.repair_management_system.dto.UpdateProfileRequest;
+import ma.aabs.repair_management_system.entity.Owner;
+import ma.aabs.repair_management_system.entity.Repairer;
 import ma.aabs.repair_management_system.entity.User;
 import ma.aabs.repair_management_system.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,58 +16,72 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@RequestMapping("/profile")
 public class ProfileController {
 
     @Autowired
     private AuthService authService;
 
-    @GetMapping("/profile")
+    @GetMapping
     public String showProfile(Model model) {
         try {
-            User currentUser = authService.getCurrentUser();
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+
+            User currentUser = authService.getUserByUsername(username);
             model.addAttribute("user", currentUser);
             model.addAttribute("updateProfileRequest", new UpdateProfileRequest());
             model.addAttribute("changePasswordRequest", new ChangePasswordRequest());
+
+            // Passer les objets spécifiques selon le type
+            if (currentUser instanceof Owner) {
+                model.addAttribute("owner", (Owner) currentUser);
+            } else if (currentUser instanceof Repairer) {
+                model.addAttribute("repairer", (Repairer) currentUser);
+            }
+
             return "auth/profile";
         } catch (Exception e) {
             return "redirect:/login";
         }
     }
 
-    @PostMapping("/profile/update")
+    @PostMapping("/update")
     public String updateProfile(@Valid @ModelAttribute("updateProfileRequest") UpdateProfileRequest updateRequest,
                                 BindingResult result,
                                 RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Validation error");
+            redirectAttributes.addFlashAttribute("error", "Erreur de validation");
             return "redirect:/profile";
         }
 
         try {
-            authService.updateProfile(updateRequest);
-            redirectAttributes.addFlashAttribute("success", "Profile updated successfully!");
+            authService.updateProfileUnified(updateRequest);
+            redirectAttributes.addFlashAttribute("success", "Profil mis à jour avec succès!");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
         return "redirect:/profile";
     }
-
-    @PostMapping("/profile/change-password")
+    @PostMapping("/change-password")
     public String changePassword(@Valid @ModelAttribute("changePasswordRequest") ChangePasswordRequest passwordRequest,
                                  BindingResult result,
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("passwordError", "Validation error");
+            redirectAttributes.addFlashAttribute("passwordError", "Erreur de validation");
             return "redirect:/profile";
         }
 
         try {
-            authService.changePassword(passwordRequest);
-            redirectAttributes.addFlashAttribute("success", "Password changed successfully!");
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String username = auth.getName();
+            authService.changePassword(passwordRequest, Long.valueOf(username));
+            redirectAttributes.addFlashAttribute("success", "Mot de passe changé avec succès!");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("passwordError", e.getMessage());
         }

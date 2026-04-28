@@ -19,7 +19,7 @@
             </div>
         </c:if>
 
-        <!-- Informations du profil -->
+        <!-- Informations personnelles -->
         <div class="bg-white rounded-lg shadow mb-6">
             <div class="border-b px-6 py-4">
                 <h2 class="text-xl font-semibold text-gray-800">Informations personnelles</h2>
@@ -44,7 +44,7 @@
                     </div>
                     <div>
                         <label class="block text-gray-600 text-sm font-medium mb-1">Téléphone</label>
-                        <p class="text-gray-900">${user.phoneNumber != null ? user.phoneNumber : 'Non renseigné'}</p>
+                        <p class="text-gray-900">${not empty user.phoneNumber ? user.phoneNumber : 'Non renseigné'}</p>
                     </div>
                     <div>
                         <label class="block text-gray-600 text-sm font-medium mb-1">Rôle</label>
@@ -54,19 +54,24 @@
                                   user.role == 'OWNER' ? 'bg-purple-100 text-purple-800' :
                                   user.role == 'REPARATOR' ? 'bg-yellow-100 text-yellow-800' :
                                   'bg-green-100 text-green-800'}">
-                                    ${user.role}
+                                <c:choose>
+                                    <c:when test="${user.role == 'ADMIN'}">Administrateur</c:when>
+                                    <c:when test="${user.role == 'OWNER'}">Propriétaire</c:when>
+                                    <c:when test="${user.role == 'REPARATOR'}">Réparateur</c:when>
+                                    <c:otherwise>Client</c:otherwise>
+                                </c:choose>
                             </span>
                         </p>
                     </div>
                     <div class="col-span-2">
                         <label class="block text-gray-600 text-sm font-medium mb-1">Adresse</label>
-                        <p class="text-gray-900">${user.address != null ? user.address : 'Non renseignée'}</p>
+                        <p class="text-gray-900">${not empty user.address ? user.address : 'Non renseignée'}</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Formulaire de mise à jour -->
+        <!-- Formulaire de mise à jour UNIFIÉ -->
         <div class="bg-white rounded-lg shadow mb-6">
             <div class="border-b px-6 py-4">
                 <h2 class="text-xl font-semibold text-gray-800">Modifier mon profil</h2>
@@ -74,7 +79,8 @@
             <div class="p-6">
                 <%--@elvariable id="updateProfileRequest" type="ma.aabs.repair_management_system.dto.UpdateProfileRequest"--%>
                 <form:form action="${pageContext.request.contextPath}/profile/update" method="post" modelAttribute="updateProfileRequest">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Champs communs -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
                             <label class="block text-gray-700 text-sm font-bold mb-2" for="firstName">Prénom</label>
                             <form:input path="firstName" id="firstName" value="${user.firstName}"
@@ -96,8 +102,75 @@
                                       class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">${user.address}</textarea>
                         </div>
                     </div>
-                    <div class="flex justify-end mt-4">
-                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+
+                    <!-- Champs spécifiques OWNER -->
+                    <c:if test="${user.role == 'OWNER'}">
+                        <div class="border-t pt-4 mt-4">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Informations professionnelles</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="companyName">Nom de l'entreprise</label>
+                                    <form:input path="companyName" id="companyName" value="${owner.companyName}"
+                                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"/>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="taxNumber">N° de taxe</label>
+                                    <form:input path="taxNumber" id="taxNumber" value="${owner.taxNumber}"
+                                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"/>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="businessLicense">Licence</label>
+                                    <form:input path="businessLicense" id="businessLicense" value="${owner.businessLicense}"
+                                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"/>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="website">Site web</label>
+                                    <form:input path="website" id="website" value="${owner.website}"
+                                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"/>
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="companyDescription">Description</label>
+                                    <textarea id="companyDescription" name="companyDescription" rows="3"
+                                              class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">${owner.companyDescription}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </c:if>
+
+                    <!-- Champs spécifiques REPARATOR -->
+                    <c:if test="${user.role == 'REPARATOR'}">
+                        <div class="border-t pt-4 mt-4">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Informations professionnelles</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="specialization">Spécialisation</label>
+                                    <form:input path="specialization" id="specialization" value="${repairer.specialization}"
+                                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"/>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="available">Disponible</label>
+                                    <form:select path="available" id="available"
+                                                 class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                                        <form:option value="true">Oui</form:option>
+                                        <form:option value="false">Non</form:option>
+                                    </form:select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="certification">Certification</label>
+                                    <form:input path="certification" id="certification" value="${repairer.certification}"
+                                                class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"/>
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block text-gray-700 text-sm font-bold mb-2" for="skills">Compétences</label>
+                                    <textarea id="skills" name="skills" rows="3"
+                                              class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">${repairer.skills}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </c:if>
+
+                    <div class="flex justify-end mt-6">
+                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
                             Mettre à jour
                         </button>
                     </div>
@@ -116,7 +189,6 @@
                             ${passwordError}
                     </div>
                 </c:if>
-                <%--@elvariable id="changePasswordRequest" type="ma.aabs.repair_management_system.dto.ChangePasswordRequest"--%>
                 <form:form action="${pageContext.request.contextPath}/profile/change-password" method="post" modelAttribute="changePasswordRequest">
                     <div class="mb-4">
                         <label class="block text-gray-700 text-sm font-bold mb-2" for="currentPassword">Mot de passe actuel</label>
@@ -138,7 +210,7 @@
                                        required="required"/>
                     </div>
                     <div class="flex justify-end">
-                        <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                        <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition">
                             Changer le mot de passe
                         </button>
                     </div>

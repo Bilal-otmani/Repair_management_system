@@ -1,127 +1,126 @@
-//package ma.aabs.repair_management_system.config;
-//
-//import ma.aabs.repair_management_system.entity.User;
-//import ma.aabs.repair_management_system.entity.UserRole;
-//import ma.aabs.repair_management_system.entity.UserStatus;
-//import ma.aabs.repair_management_system.repository.UserRepository;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.boot.CommandLineRunner;
-//import org.springframework.security.crypto.password.PasswordEncoder;
-//import org.springframework.stereotype.Component;
-//
-//@Component
-//public class DataInitializer implements CommandLineRunner {
-//
-//
-//    private UserRepository userRepository;
-//
-//    private PasswordEncoder passwordEncoder;
-//    @Autowired
-//    public DataInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-//        this.userRepository = userRepository;
-//        this.passwordEncoder = passwordEncoder;
-//    }
-//
-//    @Override
-//    public void run(String... args) throws Exception {
-//        System.out.println("=== Vérification des utilisateurs ===");
-//
-//        // Créer admin si pas présent
-//        if (!userRepository.existsByUsername("admin")) {
-//            User admin = new User();
-//            admin.setUsername("admin");
-//            admin.setEmail("admin@repair.com");
-//            admin.setPassword(passwordEncoder.encode("admin123"));
-//            admin.setFirstName("Admin");
-//            admin.setLastName("System");
-//            admin.setRole(UserRole.ADMIN);
-//            admin.setStatus(UserStatus.ACTIVE);
-//            admin.setAccountNonExpired(true);
-//            admin.setAccountNonLocked(true);
-//            admin.setCredentialsNonExpired(true);
-//            admin.setEnabled(true);
-//            userRepository.save(admin);
-//            System.out.println("✅ Admin créé");
-//        } else {
-//            System.out.println("Admin existe déjà");
-//        }
-//
-//        // Créer owner si pas présent
-//        if (!userRepository.existsByUsername("owner")) {
-//            User owner = new User();
-//            owner.setUsername("owner");
-//            owner.setEmail("owner@repair.com");
-//            owner.setPassword(passwordEncoder.encode("owner123"));
-//            owner.setFirstName("John");
-//            owner.setLastName("Owner");
-//            owner.setRole(UserRole.OWNER);
-//            owner.setStatus(UserStatus.ACTIVE);
-//            owner.setAccountNonExpired(true);
-//            owner.setAccountNonLocked(true);
-//            owner.setCredentialsNonExpired(true);
-//            owner.setEnabled(true);
-//            userRepository.save(owner);
-//            System.out.println("✅ Owner créé");
-//        } else {
-//            System.out.println("Owner existe déjà");
-//        }
-//
-//        // Créer reparator si pas présent
-//        if (!userRepository.existsByUsername("reparator")) {
-//            User reparator = new User();
-//            reparator.setUsername("reparator");
-//            reparator.setEmail("reparator@repair.com");
-//            reparator.setPassword(passwordEncoder.encode("reparator123"));
-//            reparator.setFirstName("Jane");
-//            reparator.setLastName("Reparator");
-//            reparator.setRole(UserRole.REPARATOR);
-//            reparator.setStatus(UserStatus.ACTIVE);
-//            reparator.setAccountNonExpired(true);
-//            reparator.setAccountNonLocked(true);
-//            reparator.setCredentialsNonExpired(true);
-//            reparator.setEnabled(true);
-//            userRepository.save(reparator);
-//            System.out.println("✅ Reparator créé");
-//        } else {
-//            System.out.println("Reparator existe déjà");
-//        }
-//
-//        // Créer client si pas présent
-//        if (!userRepository.existsByUsername("client")) {
-//            User client = new User();
-//            client.setUsername("client");
-//            client.setEmail("client@repair.com");
-//            client.setPassword(passwordEncoder.encode("client123"));
-//            client.setFirstName("Test");
-//            client.setLastName("Client");
-//            client.setRole(UserRole.CLIENT);
-//            client.setStatus(UserStatus.ACTIVE);
-//            client.setAccountNonExpired(true);
-//            client.setAccountNonLocked(true);
-//            client.setCredentialsNonExpired(true);
-//            client.setEnabled(true);
-//            userRepository.save(client);
-//            System.out.println("✅ Client créé");
-//        } else {
-//            System.out.println("Client existe déjà");
-//        }
-//
-//        // Mettre à jour les utilisateurs avec des rôles null (sans suppression)
-//        userRepository.findAll().forEach(user -> {
-//            if (user.getRole() == null) {
-//                System.out.println("⚠️ Correction du rôle pour: " + user.getUsername());
-//                user.setRole(UserRole.CLIENT);
-//                userRepository.save(user);
-//            }
-//        });
-//
-//        // Afficher tous les utilisateurs
-//        System.out.println("\n=== Liste des utilisateurs ===");
-//        userRepository.findAll().forEach(user -> {
-//            System.out.println("Username: " + user.getUsername() +
-//                    ", Role: " + user.getRole() +
-//                    ", Email: " + user.getEmail());
-//        });
-//        System.out.println("=== Initialisation terminée ===\n");
-//    }
-//}
+package ma.aabs.repair_management_system.config;
+
+import ma.aabs.repair_management_system.entity.*;
+import ma.aabs.repair_management_system.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+
+@Component
+public class DataInitializer implements CommandLineRunner {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public void run(String... args) throws Exception {
+        System.out.println("=== Initialisation des utilisateurs ===");
+
+        // Supprimer les anciens utilisateurs pour repartir sur une base propre
+        // Attention: Cela supprime tous les utilisateurs existants
+        if (userRepository.count() > 0) {
+            System.out.println("Suppression des utilisateurs existants...");
+            userRepository.deleteAll();
+            System.out.println("✅ Tous les utilisateurs ont été supprimés");
+        }
+
+        // 1. Créer ADMIN
+        User admin = new User();
+        admin.setUsername("admin");
+        admin.setEmail("admin@repair.com");
+        admin.setPassword(passwordEncoder.encode("admin123"));
+        admin.setFirstName("Admin");
+        admin.setLastName("System");
+        admin.setRole(UserRole.ADMIN);
+        admin.setStatus(UserStatus.ACTIVE);
+        admin.setEnabled(true);
+        admin.setAccountNonExpired(true);
+        admin.setAccountNonLocked(true);
+        admin.setCredentialsNonExpired(true);
+        userRepository.save(admin);
+        System.out.println("✅ Admin créé - Username: admin, Password: admin123");
+
+        // 2. Créer OWNER
+        Owner owner = new Owner();
+        owner.setUsername("owner");
+        owner.setEmail("owner@repair.com");
+        owner.setPassword(passwordEncoder.encode("owner123"));
+        owner.setFirstName("Jean");
+        owner.setLastName("Dupont");
+        owner.setRole(UserRole.OWNER);
+        owner.setStatus(UserStatus.ACTIVE);
+        owner.setEnabled(true);
+        owner.setAccountNonExpired(true);
+        owner.setAccountNonLocked(true);
+        owner.setCredentialsNonExpired(true);
+        owner.setCompanyName("Dupont Réparations SARL");
+        owner.setTaxNumber("FR123456789");
+        owner.setBusinessLicense("LIC-2024-001");
+        owner.setWebsite("https://dupont-reparations.fr");
+        owner.setCompanyDescription("Leader dans la réparation électronique");
+        userRepository.save(owner);
+        System.out.println("✅ Owner créé - Username: owner, Password: owner123");
+
+        // 3. Créer REPARATOR
+        Repairer repairer = new Repairer();
+        repairer.setUsername("reparator");
+        repairer.setEmail("reparator@repair.com");
+        repairer.setPassword(passwordEncoder.encode("reparator123"));
+        repairer.setFirstName("Marie");
+        repairer.setLastName("Martin");
+        repairer.setRole(UserRole.REPARATOR);
+        repairer.setStatus(UserStatus.ACTIVE);
+        repairer.setEnabled(true);
+        repairer.setAccountNonExpired(true);
+        repairer.setAccountNonLocked(true);
+        repairer.setCredentialsNonExpired(true);
+        repairer.setSpecialization("Électronique");
+        repairer.setExperienceYears(5);
+        repairer.setHourlyRate(new BigDecimal("25.00"));
+        repairer.setSkills("Soudure, Diagnostic, Réparation PCB");
+        repairer.setCertification("Certifié Apple");
+        repairer.setAvailable(true);
+        repairer.setOwner(owner); // Lier au propriétaire
+        userRepository.save(repairer);
+        System.out.println("✅ Réparateur créé - Username: reparator, Password: reparator123");
+
+        // 4. Créer CLIENT
+        User client = new User();
+        client.setUsername("client");
+        client.setEmail("client@repair.com");
+        client.setPassword(passwordEncoder.encode("client123"));
+        client.setFirstName("Pierre");
+        client.setLastName("Durand");
+        client.setRole(UserRole.CLIENT);
+        client.setStatus(UserStatus.ACTIVE);
+        client.setEnabled(true);
+        client.setAccountNonExpired(true);
+        client.setAccountNonLocked(true);
+        client.setCredentialsNonExpired(true);
+        client.setPhoneNumber("0612345678");
+        client.setAddress("123 Rue de Paris, 75001 Paris");
+        userRepository.save(client);
+        System.out.println("✅ Client créé - Username: client, Password: client123");
+
+        // Afficher tous les utilisateurs créés
+        System.out.println("\n=== Liste des utilisateurs ===");
+        userRepository.findAll().forEach(user -> {
+            String type = "";
+            if (user instanceof Owner) type = " [PROPRIÉTAIRE]";
+            else if (user instanceof Repairer) type = " [RÉPARATEUR]";
+            else type = " [UTILISATEUR]";
+
+            System.out.println("Username: " + user.getUsername() +
+                    ", Password: [ENCODÉ]" +
+                    ", Rôle: " + user.getRole() +
+                    type);
+        });
+        System.out.println("=== Initialisation terminée ===\n");
+    }
+}

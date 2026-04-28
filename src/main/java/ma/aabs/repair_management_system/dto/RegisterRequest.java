@@ -8,25 +8,36 @@ import ma.aabs.repair_management_system.entity.UserRole;
 
 @Data
 public class RegisterRequest {
-    @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
+
+    @NotBlank(message = "Le nom d'utilisateur est requis")
+    @Size(min = 3, max = 50, message = "Le nom d'utilisateur doit contenir entre 3 et 50 caractères")
     private String username;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
+    @NotBlank(message = "L'email est requis")
+    @Email(message = "Format d'email invalide")
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 6 characters")
+    @NotBlank(message = "Le mot de passe est requis")
+    @Size(min = 6, message = "Le mot de passe doit contenir au moins 6 caractères")
     private String password;
 
-    @NotBlank(message = "First name is required")
+    @NotBlank(message = "La confirmation du mot de passe est requise")
+    @Size(min = 6, message = "La confirmation du mot de passe doit contenir au moins 6 caractères")
+    private String confirmPassword;
+
+    @NotBlank(message = "Le prénom est requis")
     private String firstName;
 
-    @NotBlank(message = "Last name is required")
+    @NotBlank(message = "Le nom est requis")
     private String lastName;
 
     private String phoneNumber;
     private String address;
-    private UserRole role = UserRole.CLIENT;
+
+    // Champs spécifiques pour OWNER
+    private String companyName;
+    private String taxNumber;
+    private String businessLicense;
+    private String website;
+    private String companyDescription;
 }

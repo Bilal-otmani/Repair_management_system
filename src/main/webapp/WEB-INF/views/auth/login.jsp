@@ -53,6 +53,11 @@
                     Se connecter
                 </button>
             </div>
+            <div class="mt-4 text-center">
+                <a href="${pageContext.request.contextPath}/forgot-password" class="text-blue-500 hover:text-blue-700 text-sm">
+                    Mot de passe oublié ?
+                </a>
+            </div>
         </form:form>
 
         <div class="mt-4 text-center">
