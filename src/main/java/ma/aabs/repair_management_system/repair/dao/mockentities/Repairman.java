@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.repair.dao.entities;
+package ma.aabs.repair_management_system.repair.dao.mockentities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -15,6 +15,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class Repairman {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 }

@@ -1,5 +1,6 @@
-package ma.aabs.repair_management_system.repair.entities;
+package ma.aabs.repair_management_system.repair.dao.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,8 +16,13 @@ public class RepairDevice {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
     @ManyToOne
+    @JsonIgnore
     private Repair repair;
-    @ManyToOne
-    private Device device;
+    
+    private String deviceName;
+    private String imei;
+    
     private String issue;
+    private int status;
+    private double price;
 }

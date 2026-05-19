@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.repair.dao.entities;
+package ma.aabs.repair_management_system.repair.dao.mockentities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,4 +20,5 @@ public class Client {
     private String id;
     private String name;
     private String phoneNumber;
+    private String address;
 }
