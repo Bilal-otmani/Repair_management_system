@@ -25,6 +25,59 @@
                 <h2 class="text-xl font-semibold text-gray-800">Informations personnelles</h2>
             </div>
             <div class="p-6">
+                <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6 border-b pb-6">
+
+                    <div class="flex items-center gap-4">
+                        <!-- Conteneur relatif pour superposer le "+" -->
+                        <div class="relative">
+                            <c:choose>
+                                <c:when test="${not empty user.avatar}">
+                                    <img src="${pageContext.request.contextPath}/profile/avatar/${user.avatar}"
+                                         alt="Avatar" class="w-24 h-24 rounded-full object-cover border-2 border-gray-200 shadow-sm"/>
+                                </c:when>
+                                <c:otherwise>
+                                    <img src="${pageContext.request.contextPath}/images/avatar_defaut.png"
+                                         alt="Avatar par défaut" class="w-24 h-24 rounded-full object-cover border-2 border-gray-200 shadow-sm"/>
+                                </c:otherwise>
+                            </c:choose>
+
+                            <!-- Formulaire d'upload avec le petit "+" -->
+                            <form action="${pageContext.request.contextPath}/profile/avatar/upload" method="post" enctype="multipart/form-data">
+                                <!-- Input caché. Le onchange soumet le formulaire dès qu'une photo est choisie -->
+                                <input type="file" id="avatar-upload" name="avatar" accept="image/png,image/jpeg,image/webp"
+                                       class="hidden" onchange="this.form.submit();" required />
+
+                                <!-- Le Label qui agit comme le bouton "+" -->
+                                <label for="avatar-upload"
+                                       class="absolute bottom-0 right-0 flex items-center justify-center w-8 h-8 bg-blue-600 hover:bg-blue-700 text-white rounded-full border-2 border-white cursor-pointer shadow-md transition-transform hover:scale-110"
+                                       title="Modifier la photo">
+                                    <!-- Icône SVG Plus -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                    </svg>
+                                </label>
+                            </form>
+                        </div>
+
+                        <div>
+                            <p class="font-bold text-gray-900 text-lg">${user.firstName} ${user.lastName}</p>
+                            <p class="text-sm text-gray-500">Formats: JPG, PNG, WEBP</p>
+                        </div>
+                    </div>
+
+                    <!-- Bouton de suppression -->
+                    <div class="flex flex-col md:items-end gap-3">
+                        <c:if test="${not empty user.avatar}">
+                            <form action="${pageContext.request.contextPath}/profile/avatar/delete" method="post"
+                                  onsubmit="return confirm('Supprimer votre photo ?');">
+                                <button type="submit" class="text-sm text-red-600 hover:text-red-800 font-medium transition underline">
+                                    Supprimer l'avatar
+                                </button>
+                            </form>
+                        </c:if>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-gray-600 text-sm font-medium mb-1">Nom d'utilisateur</label>

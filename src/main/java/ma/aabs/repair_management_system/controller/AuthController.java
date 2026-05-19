@@ -4,10 +4,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.dto.*;
 import ma.aabs.repair_management_system.entity.User;
 import ma.aabs.repair_management_system.service.AuthService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,14 +18,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Autowired
     private AuthService authService;
 
     @GetMapping("/login")
     public String showLoginForm(@RequestParam(value = "error", required = false) String error,
-                                @RequestParam(value = "logout", required = false) String logout,
                                 Model model) {
         if (!model.containsAttribute("loginRequest")) {
             model.addAttribute("loginRequest", new LoginRequest());
@@ -33,9 +32,6 @@ public class AuthController {
 
         if (error != null) {
             model.addAttribute("error", "Email/Utilisateur ou mot de passe incorrect");
-        }
-        if (logout != null) {
-            model.addAttribute("success", "Vous avez été déconnecté avec succès");
         }
 
         return "auth/login";

@@ -122,29 +122,11 @@ public class AuthService {
 
     // Overloaded method for session-based approach
     @Transactional
-    public User updateProfileUnified(UpdateProfileRequest request) {
-        User currentUser = getCurrentUser();
-
-        // Mettre à jour les champs communs
-        if (request.getFirstName() != null && !request.getFirstName().isEmpty()) {
-            currentUser.setFirstName(request.getFirstName());
-        }
-
-        if (request.getLastName() != null && !request.getLastName().isEmpty()) {
-            currentUser.setLastName(request.getLastName());
-        }
-
-        if (request.getPhoneNumber() != null) {
-            currentUser.setPhoneNumber(request.getPhoneNumber());
-        }
-
-        if (request.getAddress() != null) {
-            currentUser.setAddress(request.getAddress());
-        }
+    public void updateProfileUnified(UpdateProfileRequest request) {
+        User currentUser = getCurrentUser(request);
 
         // Mettre à jour les champs spécifiques selon le type d'utilisateur
-        if (currentUser instanceof Owner) {
-            Owner owner = (Owner) currentUser;
+        if (currentUser instanceof Owner owner) {
 
             if (request.getCompanyName() != null) {
                 owner.setCompanyName(request.getCompanyName());
@@ -162,11 +144,11 @@ public class AuthService {
                 owner.setCompanyDescription(request.getCompanyDescription());
             }
 
-            return userRepository.save(owner);
+            userRepository.save(owner);
+            return;
         }
 
-        else if (currentUser instanceof Repairer) {
-            Repairer repairer = (Repairer) currentUser;
+        else if (currentUser instanceof Repairer repairer) {
 
             if (request.getSpecialization() != null) {
                 repairer.setSpecialization(request.getSpecialization());
@@ -187,10 +169,33 @@ public class AuthService {
                 repairer.setCertification(request.getCertification());
             }
 
-            return userRepository.save(repairer);
+            userRepository.save(repairer);
+            return;
         }
 
-        return userRepository.save(currentUser);
+        userRepository.save(currentUser);
+    }
+
+    private User getCurrentUser(UpdateProfileRequest request) {
+        User currentUser = getCurrentUser();
+
+        // Mettre à jour les champs communs
+        if (request.getFirstName() != null && !request.getFirstName().isEmpty()) {
+            currentUser.setFirstName(request.getFirstName());
+        }
+
+        if (request.getLastName() != null && !request.getLastName().isEmpty()) {
+            currentUser.setLastName(request.getLastName());
+        }
+
+        if (request.getPhoneNumber() != null) {
+            currentUser.setPhoneNumber(request.getPhoneNumber());
+        }
+
+        if (request.getAddress() != null) {
+            currentUser.setAddress(request.getAddress());
+        }
+        return currentUser;
     }
 
     // Overloaded method for session-based approach
@@ -209,6 +214,12 @@ public class AuthService {
 
         user.setPassword(passwordEncoder.encode(passwordRequest.getNewPassword()));
         userRepository.save(user);
+    }
+
+    @Transactional
+    public void changeCurrentUserPassword(ChangePasswordRequest passwordRequest) {
+        User currentUser = getCurrentUser();
+        changePassword(passwordRequest, currentUser.getId());
     }
 
     public void logout(HttpServletRequest request, HttpServletResponse response) {

@@ -24,6 +24,9 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "avatar", length = 255)
+    private String avatar;
+
     @Column(unique = true, nullable = false)
     private String username;
 
@@ -48,8 +51,6 @@ public class User implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     private UserStatus status = UserStatus.ACTIVE;
-
-    private String profileImage;
 
     private LocalDateTime createdAt;
 

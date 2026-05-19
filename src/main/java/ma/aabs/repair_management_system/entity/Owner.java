@@ -45,17 +45,4 @@ public class Owner extends User {
         super(username, email, password, firstName, lastName);
         this.setRole(UserRole.OWNER);
     }
-
-    // Méthode utilitaire pour ajouter un réparateur
-    public void addRepairer(Repairer repairer) {
-        repairers.add(repairer);
-        repairer.setOwner(this);
-    }
-
-    // Surcharger pour s'assurer que le rôle est toujours OWNER
-    protected void ensureOwnerRole() {
-        if (this.getRole() == null) {
-            this.setRole(UserRole.OWNER);
-        }
-    }
 }

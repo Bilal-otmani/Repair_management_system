@@ -33,6 +33,7 @@ public class JwtUtils {
     public String generateJwtToken(Authentication authentication) {
         User userPrincipal = (User) authentication.getPrincipal();
 
+        assert userPrincipal != null;
         return Jwts.builder()
                 .subject(userPrincipal.getUsername())
                 .claim("id", userPrincipal.getId())
