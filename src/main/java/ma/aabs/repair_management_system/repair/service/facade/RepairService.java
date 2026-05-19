@@ -1,4 +1,19 @@
 package ma.aabs.repair_management_system.repair.service.facade;
 
+import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
+
 public interface RepairService {
+    RepairDTO create(RepairDTO repairDTO);
+    RepairDTO update(String id, RepairDTO repairDTO);
+    void delete(String id);
+    RepairDTO findById(String id);
+    RepairDTO findByTrackingCode(String trackingCode);
+    List<RepairDTO> findAll();
+    Page<RepairDTO> search(String query, Integer status, Pageable pageable);
+    void updateDeviceStatus(String deviceId, int status);
+    void updateRepairStatus(String repairId, int status);
 }
