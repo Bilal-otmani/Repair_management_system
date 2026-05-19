@@ -22,12 +22,9 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
         System.out.println("=== Initialisation des utilisateurs ===");
 
-        // Supprimer les anciens utilisateurs pour repartir sur une base propre
-        // Attention: Cela supprime tous les utilisateurs existants
         if (userRepository.count() > 0) {
-            System.out.println("Suppression des utilisateurs existants...");
-            userRepository.deleteAll();
-            System.out.println("✅ Tous les utilisateurs ont été supprimés");
+            System.out.println("Base déjà initialisée, aucun utilisateur ajouté");
+            return;
         }
 
         // 1. Créer ADMIN

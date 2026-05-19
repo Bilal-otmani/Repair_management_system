@@ -7,6 +7,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "repairers")
@@ -33,6 +35,9 @@ public class Repairer extends User {
     @ManyToOne
     @JoinColumn(name = "owner_id")
     private Owner owner;
+
+    @OneToMany(mappedBy = "repairer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<RepairOperation> operations = new ArrayList<>();
 
     // Constructeur par défaut avec rôle REPARATOR
     public Repairer() {

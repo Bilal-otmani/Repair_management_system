@@ -40,6 +40,8 @@ public class SecurityConfig {
                                 "/forgot-password",
                                 "/reset-password"
                         ).permitAll()
+                        .requestMatchers("/owner/**").hasRole("OWNER")
+                        .requestMatchers("/repairer/**").hasRole("REPARATOR")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

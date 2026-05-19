@@ -43,23 +43,45 @@
                         Dashboard
                     </a>
                 </li>
-                <sec:authorize access="hasAnyRole('ADMIN', 'OWNER')">
+                <sec:authorize access="hasRole('OWNER')">
                     <li>
-                        <a href="#" class="sidebar-link block py-2 px-4 rounded hover:bg-gray-800">
+                        <a href="${pageContext.request.contextPath}/owner/repairers"
+                           class="sidebar-link block py-2 px-4 rounded ${activePage == 'repairers' ? 'bg-gray-800' : 'hover:bg-gray-800'}">
                             <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                             </svg>
-                            Utilisateurs
+                            Réparateurs
                         </a>
                     </li>
                 </sec:authorize>
-                <sec:authorize access="hasAnyRole('ADMIN', 'OWNER', 'REPARATOR')">
+                <sec:authorize access="hasRole('OWNER')">
                     <li>
-                        <a href="#" class="sidebar-link block py-2 px-4 rounded hover:bg-gray-800">
+                        <a href="${pageContext.request.contextPath}/owner/stores"
+                           class="sidebar-link block py-2 px-4 rounded ${activePage == 'stores' ? 'bg-gray-800' : 'hover:bg-gray-800'}">
+                            <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4 8 4v14M9 21v-6h6v6"></path>
+                            </svg>
+                            Magasins
+                        </a>
+                    </li>
+                    <li>
+                        <a href="${pageContext.request.contextPath}/owner/gains"
+                           class="sidebar-link block py-2 px-4 rounded ${activePage == 'gains' ? 'bg-gray-800' : 'hover:bg-gray-800'}">
+                            <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v-1m9-4a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Gains
+                        </a>
+                    </li>
+                </sec:authorize>
+                <sec:authorize access="hasRole('REPARATOR')">
+                    <li>
+                        <a href="${pageContext.request.contextPath}/repairer/operations"
+                           class="sidebar-link block py-2 px-4 rounded ${activePage == 'operations' ? 'bg-gray-800' : 'hover:bg-gray-800'}">
                             <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
-                            Réparations
+                            Opérations
                         </a>
                     </li>
                 </sec:authorize>

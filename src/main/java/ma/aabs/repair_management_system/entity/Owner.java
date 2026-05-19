@@ -34,6 +34,9 @@ public class Owner extends User {
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Repairer> repairers = new ArrayList<>();
 
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Store> stores = new ArrayList<>();
+
     // Constructeur par défaut avec rôle OWNER
     public Owner() {
         super();
@@ -50,6 +53,11 @@ public class Owner extends User {
     public void addRepairer(Repairer repairer) {
         repairers.add(repairer);
         repairer.setOwner(this);
+    }
+
+    public void addStore(Store store) {
+        stores.add(store);
+        store.setOwner(this);
     }
 
     // Surcharger pour s'assurer que le rôle est toujours OWNER

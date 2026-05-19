@@ -80,7 +80,8 @@ public class ProfileController {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             String username = auth.getName();
-            authService.changePassword(passwordRequest, Long.valueOf(username));
+            User currentUser = authService.getUserByUsername(username);
+            authService.changePassword(passwordRequest, currentUser.getId());
             redirectAttributes.addFlashAttribute("success", "Mot de passe changé avec succès!");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("passwordError", e.getMessage());
