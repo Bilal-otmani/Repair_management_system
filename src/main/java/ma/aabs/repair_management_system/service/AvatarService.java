@@ -1,6 +1,7 @@
 package ma.aabs.repair_management_system.service;
 
 import ma.aabs.repair_management_system.entity.User;
+import ma.aabs.repair_management_system.exception.BusinessException;
 import ma.aabs.repair_management_system.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -45,7 +46,7 @@ public class AvatarService {
         try {
             Files.createDirectories(this.avatarStoragePath);
         } catch (IOException e) {
-            throw new RuntimeException("Impossible d'initialiser le dossier de stockage des avatars", e);
+            throw new BusinessException("Impossible d'initialiser le dossier de stockage des avatars", e);
         }
     }
 
@@ -62,7 +63,7 @@ public class AvatarService {
         try {
             Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            throw new RuntimeException("Erreur lors du stockage de l'avatar", e);
+            throw new BusinessException("Erreur lors du stockage de l'avatar", e);
         }
 
         currentUser.setAvatar(storedFilename);
@@ -82,33 +83,33 @@ public class AvatarService {
     public Resource loadCurrentUserAvatar(String filename) {
         User currentUser = authService.getCurrentUser();
         if (currentUser.getAvatar() == null || !currentUser.getAvatar().equals(filename)) {
-            throw new RuntimeException("Avatar non autorisé");
+            throw new BusinessException("Avatar non autorisé");
         }
 
         try {
             Path filePath = avatarStoragePath.resolve(filename).normalize();
             Resource resource = new UrlResource(filePath.toUri());
             if (!resource.exists() || !resource.isReadable()) {
-                throw new RuntimeException("Avatar introuvable");
+                throw new BusinessException("Avatar introuvable");
             }
             return resource;
         } catch (MalformedURLException e) {
-            throw new RuntimeException("Impossible de lire l'avatar", e);
+            throw new BusinessException("Impossible de lire l'avatar", e);
         }
     }
 
     private void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new RuntimeException("Veuillez sélectionner une image");
+            throw new BusinessException("Veuillez sélectionner une image");
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
-            throw new RuntimeException("La taille maximale autorisée est 5MB");
+            throw new BusinessException("La taille maximale autorisée est 5MB");
         }
 
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
-            throw new RuntimeException("Format invalide. Utilisez JPG, PNG ou WEBP");
+            throw new BusinessException("Format invalide. Utilisez JPG, PNG ou WEBP");
         }
     }
 
@@ -126,7 +127,7 @@ public class AvatarService {
         try {
             Files.deleteIfExists(avatarStoragePath.resolve(avatarFilename));
         } catch (IOException e) {
-            throw new RuntimeException("Erreur lors de la suppression de l'ancien avatar", e);
+            throw new BusinessException("Erreur lors de la suppression de l'ancien avatar", e);
         }
     }
 }

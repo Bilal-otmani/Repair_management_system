@@ -1,6 +1,7 @@
 package ma.aabs.repair_management_system.service;
 
 import ma.aabs.repair_management_system.entity.User;
+import ma.aabs.repair_management_system.exception.BusinessException;
 import ma.aabs.repair_management_system.repository.UserRepository;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,7 @@ public class ForgotPasswordService {
     @Transactional
     public void sendResetToken(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Aucun compte trouvé avec cet email"));
+                .orElseThrow(() -> new BusinessException("Aucun compte trouvé avec cet email"));
 
         // Générer un token unique
         String token = generateToken();
@@ -76,17 +77,17 @@ public class ForgotPasswordService {
     public void resetPassword(String token, String newPassword, String confirmPassword) {
         // Vérifier que les mots de passe correspondent
         if (!newPassword.equals(confirmPassword)) {
-            throw new RuntimeException("Les mots de passe ne correspondent pas");
+            throw new BusinessException("Les mots de passe ne correspondent pas");
         }
 
         // Trouver l'utilisateur par token
         User user = userRepository.findByResetPasswordToken(token)
-                .orElseThrow(() -> new RuntimeException("Token invalide"));
+                .orElseThrow(() -> new BusinessException("Token invalide"));
 
         // Vérifier si le token est expiré
         if (user.getResetPasswordTokenExpiryDate() == null ||
                 user.getResetPasswordTokenExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("Le token a expiré");
+            throw new BusinessException("Le token a expiré");
         }
 
         // Mettre à jour le mot de passe

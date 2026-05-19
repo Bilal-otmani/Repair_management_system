@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import ma.aabs.repair_management_system.dto.*;
 import ma.aabs.repair_management_system.entity.*;
+import ma.aabs.repair_management_system.exception.BusinessException;
 import ma.aabs.repair_management_system.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -26,21 +27,21 @@ public class AuthService {
 
     public User getUserByUsername(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+                .orElseThrow(() -> new BusinessException("Utilisateur non trouvé"));
     }
     public User authenticateUserSession(LoginRequest loginRequest) {
         String usernameOrEmail = loginRequest.getUsernameOrEmail();
 
         User user = userRepository.findByUsername(usernameOrEmail)
                 .orElseGet(() -> userRepository.findByEmail(usernameOrEmail)
-                        .orElseThrow(() -> new RuntimeException("User not found")));
+                        .orElseThrow(() -> new BusinessException("User not found")));
 
         if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+            throw new BusinessException("Invalid password");
         }
 
         if (!user.isEnabled()) {
-            throw new RuntimeException("Account is disabled");
+            throw new BusinessException("Account is disabled");
         }
 
         userRepository.updateLastLogin(user.getId(), LocalDateTime.now());
@@ -50,11 +51,11 @@ public class AuthService {
     @Transactional
     public User registerUser(RegisterRequest registerRequest) {
         if (userRepository.existsByUsername(registerRequest.getUsername())) {
-            throw new RuntimeException("Username is already taken!");
+            throw new BusinessException("Username is already taken!");
         }
 
         if (userRepository.existsByEmail(registerRequest.getEmail())) {
-            throw new RuntimeException("Email is already in use!");
+            throw new BusinessException("Email is already in use!");
         }
 
         User user = new User();
@@ -75,12 +76,12 @@ public class AuthService {
     public User registerOwner(RegisterRequest registerRequest) {
         // Vérifier si le nom d'utilisateur existe déjà
         if (userRepository.existsByUsername(registerRequest.getUsername())) {
-            throw new RuntimeException("Ce nom d'utilisateur est déjà pris!");
+            throw new BusinessException("Ce nom d'utilisateur est déjà pris!");
         }
 
         // Vérifier si l'email existe déjà
         if (userRepository.existsByEmail(registerRequest.getEmail())) {
-            throw new RuntimeException("Cet email est déjà utilisé!");
+            throw new BusinessException("Cet email est déjà utilisé!");
         }
 
         // Créer un nouvel OWNER
@@ -88,7 +89,7 @@ public class AuthService {
         owner.setUsername(registerRequest.getUsername());
         owner.setEmail(registerRequest.getEmail());
         if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
-            throw new RuntimeException("Le mot de passe et la confirmation ne correspondent pas !");
+            throw new BusinessException("Le mot de passe et la confirmation ne correspondent pas !");
         }
 
         owner.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
@@ -112,12 +113,12 @@ public class AuthService {
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new RuntimeException("No authenticated user found");
+            throw new BusinessException("No authenticated user found");
         }
 
         String username = authentication.getName();
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new BusinessException("User not found"));
     }
 
     // Overloaded method for session-based approach
@@ -202,14 +203,14 @@ public class AuthService {
     @Transactional
     public void changePassword(ChangePasswordRequest passwordRequest, Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new BusinessException("User not found"));
 
         if (!passwordEncoder.matches(passwordRequest.getCurrentPassword(), user.getPassword())) {
-            throw new RuntimeException("Current password is incorrect!");
+            throw new BusinessException("Current password is incorrect!");
         }
 
         if (!passwordRequest.getNewPassword().equals(passwordRequest.getConfirmPassword())) {
-            throw new RuntimeException("New password and confirm password do not match!");
+            throw new BusinessException("New password and confirm password do not match!");
         }
 
         user.setPassword(passwordEncoder.encode(passwordRequest.getNewPassword()));
