@@ -32,13 +32,22 @@
             <span class="text-slate-900 font-black tracking-tighter text-xl uppercase">REP<span class="text-red-600">MAN</span></span>
         </a>
         
-        <div class="flex items-center space-x-8 rtl:space-x-reverse">
-            <div class="flex items-center bg-slate-100 p-1 rounded-full px-4 space-x-4 rtl:space-x-reverse">
-                <a href="?lang=en" class="text-[9px] font-black ${pageContext.response.locale.language == 'en' ? 'text-red-600' : 'text-slate-400'} uppercase tracking-widest">EN</a>
-                <a href="?lang=fr" class="text-[9px] font-black ${pageContext.response.locale.language == 'fr' ? 'text-red-600' : 'text-slate-400'} uppercase tracking-widest">FR</a>
-                <a href="?lang=ar" class="text-[9px] font-black ${pageContext.response.locale.language == 'ar' ? 'text-red-600' : 'text-slate-400'} uppercase tracking-widest">AR</a>
+        <div class="flex items-center gap-4 rtl:flex-row-reverse">
+            <!-- Language switcher -->
+            <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+                <a href="?lang=en"
+                   class="px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all
+                          ${pageContext.response.locale.language == 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}">EN</a>
+                <a href="?lang=fr"
+                   class="px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all
+                          ${pageContext.response.locale.language == 'fr' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}">FR</a>
+                <a href="?lang=ar"
+                   class="px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all
+                          ${pageContext.response.locale.language == 'ar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}">AR</a>
             </div>
-            <a href="${pageContext.request.contextPath}/dashboard" class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em] border-b-2 border-red-600 pb-1">
+            <!-- Dashboard link -->
+            <a href="${pageContext.request.contextPath}/dashboard"
+               class="px-4 py-2 bg-slate-900 hover:bg-red-600 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-xl transition-colors">
                 <spring:message code="nav.dashboard" />
             </a>
         </div>
