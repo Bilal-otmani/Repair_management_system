@@ -134,6 +134,15 @@ public class RepairServiceImpl implements RepairService {
     }
 
     @Override
+    public RepairDTO findByClientInput(String input) {
+        return repo.findByTrackingCode(input)
+                .or(() -> repo.findTopByClient_PhoneNumberOrderByCreatedAtDesc(input))
+                .or(() -> repo.findFirstByRepairDevices_ImeiOrderByCreatedAtDesc(input))
+                .map(mapper::toDTO)
+                .orElseThrow(() -> new ResourceNotFoundException("No repair found for: " + input));
+    }
+
+    @Override
     public List<RepairDTO> findAll() {
         return repo.findAll().stream().map(mapper::toDTO).toList();
     }

@@ -12,17 +12,14 @@
 
             <!-- Hero + Search -->
             <div class="text-center mb-20">
-                <!-- Icon -->
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-red-50 border border-red-100 mb-6">
-                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
-                              d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
+                <!-- Tracking icon -->
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-red-50 border border-red-100 mb-8">
+                    <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
                 </div>
 
-                <h1 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-3">
-                    <spring:message code="home.title" />
-                </h1>
                 <p class="text-sm text-slate-400 mb-10 font-medium">
                     <spring:message code="home.subtitle" />
                 </p>
@@ -39,7 +36,9 @@
                 </form>
 
                 <c:if test="${not empty error}">
-                    <p class="mt-5 text-[10px] font-bold text-red-600 uppercase tracking-widest">${error}</p>
+                    <p class="mt-5 text-[10px] font-bold text-red-600 uppercase tracking-widest">
+                        <spring:message code="${error}" />
+                    </p>
                 </c:if>
             </div>
 

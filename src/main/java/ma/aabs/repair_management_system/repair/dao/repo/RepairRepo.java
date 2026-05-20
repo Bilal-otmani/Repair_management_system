@@ -12,6 +12,8 @@ import java.util.Optional;
 
 public interface RepairRepo extends JpaRepository<Repair, String>, JpaSpecificationExecutor<Repair> {
     Optional<Repair> findByTrackingCode(String trackingCode);
+    Optional<Repair> findTopByClient_PhoneNumberOrderByCreatedAtDesc(String phoneNumber);
+    Optional<Repair> findFirstByRepairDevices_ImeiOrderByCreatedAtDesc(String imei);
 
     @EntityGraph(attributePaths = {"client", "facture"})
     @Override

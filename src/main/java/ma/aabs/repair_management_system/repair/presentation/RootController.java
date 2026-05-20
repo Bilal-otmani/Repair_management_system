@@ -30,8 +30,15 @@ public class RootController {
     }
 
     @PostMapping("/tracking")
-    public String handleTrackingSearch(@RequestParam String code) {
-        return "redirect:/tracking/" + code;
+    public String handleTrackingSearch(@RequestParam String code, Model model) {
+        try {
+            RepairDTO repair = repairService.findByClientInput(code.trim());
+            return "redirect:/tracking/" + repair.getTrackingCode();
+        } catch (Exception e) {
+            model.addAttribute("error", "home.error.not.found");
+            model.addAttribute("currentCode", code);
+            return "index";
+        }
     }
 
     @GetMapping("/tracking/{code}")
@@ -40,7 +47,7 @@ public class RootController {
             RepairDTO repair = repairService.findByTrackingCode(code);
             model.addAttribute("repair", repair);
         } catch (Exception e) {
-            model.addAttribute("error", "Invalid tracking code. Please verify and try again.");
+            model.addAttribute("error", "home.error.not.found");
         }
         model.addAttribute("currentCode", code);
         return "index";

@@ -13,6 +13,7 @@ public interface RepairService {
     void delete(String id);
     RepairDTO findById(String id);
     RepairDTO findByTrackingCode(String trackingCode);
+    RepairDTO findByClientInput(String input);
     List<RepairDTO> findAll();
     Page<RepairDTO> search(String query, Integer status, Pageable pageable);
     void updateDeviceStatus(String deviceId, int status);
