@@ -32,14 +32,14 @@
             <span class="text-slate-900 font-black tracking-tighter text-xl uppercase">REP<span class="text-red-600">MAN</span></span>
         </a>
         
-        <div class="flex items-center space-x-8 ${pageContext.response.locale.language == 'ar' ? 'space-x-reverse' : ''}">
-            <div class="flex items-center bg-slate-100 p-1 rounded-full px-4 space-x-4 ${pageContext.response.locale.language == 'ar' ? 'space-x-reverse' : ''}">
+        <div class="flex items-center space-x-8 rtl:space-x-reverse">
+            <div class="flex items-center bg-slate-100 p-1 rounded-full px-4 space-x-4 rtl:space-x-reverse">
                 <a href="?lang=en" class="text-[9px] font-black ${pageContext.response.locale.language == 'en' ? 'text-red-600' : 'text-slate-400'} uppercase tracking-widest">EN</a>
                 <a href="?lang=fr" class="text-[9px] font-black ${pageContext.response.locale.language == 'fr' ? 'text-red-600' : 'text-slate-400'} uppercase tracking-widest">FR</a>
                 <a href="?lang=ar" class="text-[9px] font-black ${pageContext.response.locale.language == 'ar' ? 'text-red-600' : 'text-slate-400'} uppercase tracking-widest">AR</a>
             </div>
             <a href="${pageContext.request.contextPath}/dashboard" class="text-[10px] font-black text-slate-900 uppercase tracking-[0.2em] border-b-2 border-red-600 pb-1">
-                Dashboard
+                <spring:message code="nav.dashboard" />
             </a>
         </div>
     </header>

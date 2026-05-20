@@ -27,15 +27,11 @@
             background-color: #FFFFFF;
             color: #000000;
         }
-        .sidebar-active { 
+        .sidebar-active {
             background-color: #FEE2E2;
             color: var(--color-primary) !important;
             font-weight: 700;
-            border-right: 4px solid var(--color-primary);
-        }
-        [dir="rtl"] .sidebar-active {
-            border-right: none;
-            border-left: 4px solid var(--color-primary);
+            border-inline-end: 4px solid var(--color-primary);
         }
         .btn-primary {
             background-color: var(--color-primary);
@@ -76,7 +72,7 @@
 </head>
 <body class="h-full flex overflow-hidden">
     <!-- Sidebar -->
-    <aside class="w-64 bg-white flex flex-col flex-shrink-0 border-r border-slate-200">
+    <aside class="w-64 bg-white flex flex-col flex-shrink-0 border-e border-slate-200">
         <div class="p-8 border-b border-slate-100 flex flex-col items-center">
             <img src="${pageContext.request.contextPath}/images/logo.png" alt="REPMAN" class="w-24 mb-4">
             <span class="text-slate-900 font-extrabold tracking-tight text-lg uppercase">REP<span class="text-red-600">MAN</span></span>
@@ -84,11 +80,11 @@
 
         <nav class="flex-grow py-6">
             <a href="${pageContext.request.contextPath}/" class="flex items-center px-8 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                <svg class="w-5 h-5 mr-3 ${pageContext.response.locale.language == 'ar' ? 'ml-3 mr-0' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg class="w-5 h-5 me-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 <spring:message code="nav.dashboard" />
             </a>
             <a href="${pageContext.request.contextPath}/dashboard/repairs" class="sidebar-active flex items-center px-8 py-3 text-sm font-bold">
-                <svg class="w-5 h-5 mr-3 ${pageContext.response.locale.language == 'ar' ? 'ml-3 mr-0' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                <svg class="w-5 h-5 me-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                 <spring:message code="nav.repairs" />
             </a>
         </nav>
@@ -108,8 +104,8 @@
         <!-- ADDED shrink-0 HERE -->
         <header class="h-16 shrink-0 bg-white border-b border-slate-200 flex items-center justify-between px-10">
             <h1 class="text-xs font-bold text-slate-800 uppercase tracking-wide">${title}</h1>
-            <div class="flex items-center space-x-6 ${pageContext.response.locale.language == 'ar' ? 'space-x-reverse' : ''}">
-                <div class="text-right ${pageContext.response.locale.language == 'ar' ? 'text-left' : ''}">
+            <div class="flex items-center space-x-6 rtl:space-x-reverse">
+                <div class="text-end">
                     <span class="block text-xs font-bold text-slate-900" id="timer">00:00:00</span>
                     <span class="text-[10px] text-slate-400 font-medium">Hello, Saad</span>
                 </div>
