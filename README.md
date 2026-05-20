@@ -25,7 +25,7 @@ Application web Java Spring Boot avec :
 - Connexion avec validation des champs
 - Gestion de profil utilisateur
 - Changement de mot de passe
-- Réinitialisation de mot de passe par email
+- Réinitialisation de mot de passe par email (laragon Mailpit)
 - Déconnexion sécurisée
 - Gestion des rôles utilisateur
 - Interface JSP responsive
