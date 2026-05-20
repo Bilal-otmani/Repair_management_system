@@ -60,7 +60,7 @@
     <!-- Simple Footer -->
     <footer class="py-10 border-t border-slate-100 text-center shrink-0">
         <p class="text-[10px] font-bold text-slate-300 uppercase tracking-[0.3em]">
-            &copy; 2026 REPMAN &bull; SECURITY PROTOCOL ACTIVE
+            &copy; 2026 REPMAN
         </p>
     </footer>
 </body>
