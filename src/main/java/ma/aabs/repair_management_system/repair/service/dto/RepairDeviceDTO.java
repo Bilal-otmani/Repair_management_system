@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,4 +23,5 @@ public class RepairDeviceDTO {
     @Min(value = 0, message = "Price must be non-negative")
     private double price;
     private int status;
+    private List<DeviceNoteDTO> notes;
 }

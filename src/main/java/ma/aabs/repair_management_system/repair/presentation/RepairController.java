@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.repair.dao.repo.ClientRepo;
 import ma.aabs.repair_management_system.repair.service.dto.ClientDTO;
+import ma.aabs.repair_management_system.repair.service.dto.DeviceNoteDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDeviceDTO;
 import ma.aabs.repair_management_system.repair.service.facade.RepairService;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -63,12 +65,13 @@ public class RepairController {
     }
 
     @PostMapping("/save")
-    public String save(@Valid @ModelAttribute("repair") RepairDTO repair, BindingResult result, Model model) {
+    public String save(@Valid @ModelAttribute("repair") RepairDTO repair, BindingResult result, Model model, RedirectAttributes ra) {
         if (result.hasErrors()) {
             model.addAttribute("clients", clientRepo.findAll());
             return "dashboard/repairs/form";
         }
         repairService.create(repair);
+        ra.addFlashAttribute("flashMsg", "repair.flash.created");
         return "redirect:/dashboard/repairs";
     }
 
@@ -80,18 +83,20 @@ public class RepairController {
     }
 
     @PostMapping("/update/{id}")
-    public String update(@PathVariable String id, @Valid @ModelAttribute("repair") RepairDTO repair, BindingResult result, Model model) {
+    public String update(@PathVariable String id, @Valid @ModelAttribute("repair") RepairDTO repair, BindingResult result, Model model, RedirectAttributes ra) {
         if (result.hasErrors()) {
             model.addAttribute("clients", clientRepo.findAll());
             return "dashboard/repairs/form";
         }
         repairService.update(id, repair);
+        ra.addFlashAttribute("flashMsg", "repair.flash.updated");
         return "redirect:/dashboard/repairs";
     }
 
     @GetMapping("/delete/{id}")
-    public String delete(@PathVariable String id) {
+    public String delete(@PathVariable String id, RedirectAttributes ra) {
         repairService.delete(id);
+        ra.addFlashAttribute("flashMsg", "repair.flash.deleted");
         return "redirect:/dashboard/repairs";
     }
 
@@ -115,5 +120,13 @@ public class RepairController {
         int status = payload.get("status");
         repairService.updateDeviceStatus(deviceId, status);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/devices/{deviceId}/notes")
+    @ResponseBody
+    public ResponseEntity<DeviceNoteDTO> addNote(@PathVariable String deviceId, @RequestBody Map<String, String> payload) {
+        String content = payload.get("content");
+        if (content == null || content.isBlank()) return ResponseEntity.badRequest().build();
+        return ResponseEntity.ok(repairService.addDeviceNote(deviceId, content.trim()));
     }
 }

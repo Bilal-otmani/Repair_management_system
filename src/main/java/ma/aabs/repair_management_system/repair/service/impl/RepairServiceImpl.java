@@ -2,18 +2,22 @@ package ma.aabs.repair_management_system.repair.service.impl;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import ma.aabs.repair_management_system.repair.dao.entities.DeviceNote;
 import ma.aabs.repair_management_system.repair.dao.entities.Repair;
 import ma.aabs.repair_management_system.repair.dao.entities.RepairDevice;
 import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
 import ma.aabs.repair_management_system.repair.dao.repo.ClientRepo;
+import ma.aabs.repair_management_system.repair.dao.repo.DeviceNoteRepo;
 import ma.aabs.repair_management_system.repair.dao.repo.RepairDeviceRepo;
 import ma.aabs.repair_management_system.repair.dao.repo.RepairRepo;
 import ma.aabs.repair_management_system.repair.dao.repo.RepairmanRepo;
 import ma.aabs.repair_management_system.repair.exception.ResourceNotFoundException;
 import ma.aabs.repair_management_system.repair.dao.specs.RepairSpecs;
+import ma.aabs.repair_management_system.repair.service.dto.DeviceNoteDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
 import ma.aabs.repair_management_system.repair.service.facade.FactureService;
 import ma.aabs.repair_management_system.repair.service.facade.RepairService;
+import ma.aabs.repair_management_system.repair.service.mapper.DeviceNoteMapper;
 import ma.aabs.repair_management_system.repair.service.mapper.RepairMapper;
 import ma.aabs.repair_management_system.repair.util.Utils;
 import org.springframework.data.domain.Page;
@@ -32,7 +36,9 @@ public class RepairServiceImpl implements RepairService {
     private final ClientRepo clientRepo;
     private final RepairmanRepo repairmanRepo;
     private final RepairDeviceRepo deviceRepo;
+    private final DeviceNoteRepo noteRepo;
     private final RepairMapper mapper;
+    private final DeviceNoteMapper noteMapper;
 
     @Override
     @Transactional
@@ -158,6 +164,18 @@ public class RepairServiceImpl implements RepairService {
                 .orElseThrow(() -> new ResourceNotFoundException("Repair not found"));
         repair.setStatusGlobal(status);
         repo.save(repair);
+    }
+
+    @Override
+    @Transactional
+    public DeviceNoteDTO addDeviceNote(String deviceId, String content) {
+        RepairDevice device = deviceRepo.findById(deviceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Device not found"));
+        DeviceNote note = DeviceNote.builder()
+                .repairDevice(device)
+                .content(content)
+                .build();
+        return noteMapper.toDTO(noteRepo.save(note));
     }
 
     private void updateGlobalStatus(Repair repair) {

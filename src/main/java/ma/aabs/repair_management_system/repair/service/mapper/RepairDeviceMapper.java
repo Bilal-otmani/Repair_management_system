@@ -1,11 +1,17 @@
 package ma.aabs.repair_management_system.repair.service.mapper;
 
+import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.repair.dao.entities.RepairDevice;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDeviceDTO;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
+@RequiredArgsConstructor
 public class RepairDeviceMapper {
+
+    private final DeviceNoteMapper noteMapper;
 
     public RepairDeviceDTO toDTO(RepairDevice entity) {
         if (entity == null) return null;
@@ -16,6 +22,9 @@ public class RepairDeviceMapper {
                 .issue(entity.getIssue())
                 .price(entity.getPrice())
                 .status(entity.getStatus())
+                .notes(entity.getNotes() != null
+                        ? entity.getNotes().stream().map(noteMapper::toDTO).toList()
+                        : List.of())
                 .build();
     }
 
