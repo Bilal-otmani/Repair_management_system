@@ -1,3 +1,92 @@
 spring:
   application:
     name: Repair_management_system
+  config:
+    import: "optional:dotenv:"
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/repair_management?useSSL=false&serverTimezone=UTC
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+    encoding:
+      charset: UTF-8
+      force: true
+
+  web:
+    error:
+      whitelabel:
+        enabled: false
+      include-exception: true
+      include-binding-errors: always
+      include-message: always
+      include-stacktrace: always
+
+  security:
+    user:
+      name: admin
+      password: admin123
+      roles: ADMIN
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  mail:
+    host: localhost
+    port: 1025
+    username:
+    password:
+    protocol: smtp
+    test-connection: false
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+          ssl:
+            enable: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+        debug: true
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+    session:
+      timeout: 30m
+
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG
+        type:
+          descriptor:
+            sql:
+              BasicBinder: TRACE
+    org.springframework.security: DEBUG
+
+app:
+  jwt:
+    secret: mySecretKeyForJWTGeneration2024SecureAndLongEnoughKey
+    expiration: 86400000
+  base:
+    url: http://localhost:8080

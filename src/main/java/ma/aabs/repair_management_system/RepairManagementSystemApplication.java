@@ -1,6 +1,6 @@
 package ma.aabs.repair_management_system;
 
-import ma.aabs.repair_management_system.security.JwtAuthenticationFilter;
+import ma.aabs.repair_management_system.authdash.security.JwtAuthenticationFilter;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
