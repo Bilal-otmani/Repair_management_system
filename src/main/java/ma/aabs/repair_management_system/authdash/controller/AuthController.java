@@ -26,6 +26,7 @@ public class AuthController {
     @GetMapping("/login")
     public String showLoginForm(@RequestParam(value = "error", required = false) String error,
                                 @RequestParam(value = "logout", required = false) String logout,
+                                @RequestParam(value = "blocked", required = false) String blocked,
                                 Model model) {
         if (!model.containsAttribute("loginRequest")) {
             model.addAttribute("loginRequest", new LoginRequest());
@@ -36,6 +37,9 @@ public class AuthController {
         }
         if (logout != null) {
             model.addAttribute("success", "Vous avez été déconnecté avec succès");
+        }
+        if (blocked != null) {
+            model.addAttribute("error", "Votre compte est bloqué. Contactez l'administrateur.");
         }
 
         return "auth/login";

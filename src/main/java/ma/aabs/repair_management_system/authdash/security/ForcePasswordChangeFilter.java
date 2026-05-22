@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import ma.aabs.repair_management_system.authdash.entity.User;
 import ma.aabs.repair_management_system.authdash.entity.UserRole;
 import ma.aabs.repair_management_system.authdash.repository.UserRepository;
@@ -41,9 +42,21 @@ public class ForcePasswordChangeFilter extends OncePerRequestFilter {
         }
 
         User user = userRepository.findByUsername(authentication.getName()).orElse(null);
-        if (user != null && user.getRole() == UserRole.REPARATOR && user.isMustChangePassword()) {
-            response.sendRedirect(request.getContextPath() + "/first-login/change-password");
-            return;
+        if (user != null) {
+            if ((user.getRole() == UserRole.REPARATOR || user.getRole() == UserRole.OWNER) && !user.isEnabled()) {
+                HttpSession session = request.getSession(false);
+                if (session != null) {
+                    session.invalidate();
+                }
+                SecurityContextHolder.clearContext();
+                response.sendRedirect(request.getContextPath() + "/login?blocked=true");
+                return;
+            }
+
+            if (user.getRole() == UserRole.REPARATOR && user.isMustChangePassword()) {
+                response.sendRedirect(request.getContextPath() + "/first-login/change-password");
+                return;
+            }
         }
 
         filterChain.doFilter(request, response);

@@ -45,7 +45,7 @@ public class RepairerService {
 
     public List<Store> getAvailableStores() {
         Repairer repairer = getCurrentRepairer();
-        return storeRepository.findByOwner(repairer.getOwner());
+        return repairer.getStores();
     }
 
     public BigDecimal getTotalGain() {
@@ -81,6 +81,11 @@ public class RepairerService {
         Repairer repairer = getCurrentRepairer();
         Store store = storeRepository.findByIdAndOwner(request.getStoreId(), repairer.getOwner())
                 .orElseThrow(() -> new RuntimeException("Magasin invalide"));
+        boolean assignedToRepairer = repairer.getStores() != null && repairer.getStores().stream()
+                .anyMatch(assignedStore -> assignedStore.getId().equals(store.getId()));
+        if (!assignedToRepairer) {
+            throw new RuntimeException("Ce magasin n'est pas assigné à ce réparateur");
+        }
 
         operation.setStore(store);
         operation.setDevice(request.getDevice());

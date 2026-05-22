@@ -13,6 +13,9 @@
             Mot de passe généré : <span class="font-bold">${generatedPassword}</span>
         </div>
     </c:if>
+    <c:if test="${not empty warning}">
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded mb-4">${warning}</div>
+    </c:if>
     <c:if test="${not empty error}">
         <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">${error}</div>
     </c:if>
@@ -69,9 +72,8 @@
                         <form:textarea path="skills" rows="2" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"/>
                     </div>
                     <div>
-                        <label class="block text-gray-700 text-sm font-bold mb-2">Magasin assigné <span class="text-red-500">*</span></label>
-                        <form:select path="storeId" class="shadow border rounded w-full py-2 px-3 text-gray-700">
-                            <form:option value="" label="-- Sélectionner un magasin --"/>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Magasins assignés <span class="text-red-500">*</span></label>
+                        <form:select path="storeIds" multiple="true" class="shadow border rounded w-full py-2 px-3 text-gray-700 min-h-28">
                             <c:forEach var="store" items="${stores}">
                                 <form:option value="${store.id}">
                                     ${store.name} (${store.city}) &mdash;
@@ -82,6 +84,7 @@
                                 </form:option>
                             </c:forEach>
                         </form:select>
+                        <p class="text-xs text-gray-500 mt-1">Maintenez Ctrl ou Cmd pour sélectionner plusieurs magasins.</p>
                     </div>
                 </div>
                 <div class="flex justify-end mt-5">
@@ -106,6 +109,8 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Spécialisation</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Magasin</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Disponibilité</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Compte</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -122,9 +127,11 @@
                         <td class="px-6 py-4 text-gray-700">${repairer.specialization}</td>
                         <td class="px-6 py-4">
                             <c:choose>
-                                <c:when test="${repairer.store != null}">
-                                    <div class="font-medium text-gray-800">${repairer.store.name}</div>
-                                    <div class="text-xs text-gray-500">${repairer.store.city}</div>
+                                <c:when test="${not empty repairer.stores}">
+                                    <c:forEach var="store" items="${repairer.stores}">
+                                        <div class="font-medium text-gray-800">${store.name}</div>
+                                        <div class="text-xs text-gray-500 mb-1">${store.city}</div>
+                                    </c:forEach>
                                 </c:when>
                                 <c:otherwise>
                                     <span class="text-gray-400 italic">Non assigné</span>
@@ -136,11 +143,31 @@
                                 ${repairer.available ? 'Disponible' : 'Indisponible'}
                             </span>
                         </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-xs rounded-full ${repairer.blocked ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                                ${repairer.blocked ? 'Bloqué' : 'Actif'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                            <a href="${pageContext.request.contextPath}/owner/repairers/${repairer.id}/edit" class="text-blue-600 hover:text-blue-900 mr-3">Modifier</a>
+                            <c:choose>
+                                <c:when test="${repairer.blocked}">
+                                    <form action="${pageContext.request.contextPath}/owner/repairers/${repairer.id}/unblock" method="post" class="inline">
+                                        <button type="submit" class="text-green-600 hover:text-green-900">Débloquer</button>
+                                    </form>
+                                </c:when>
+                                <c:otherwise>
+                                    <form action="${pageContext.request.contextPath}/owner/repairers/${repairer.id}/block" method="post" class="inline">
+                                        <button type="submit" class="text-red-600 hover:text-red-900">Bloquer</button>
+                                    </form>
+                                </c:otherwise>
+                            </c:choose>
+                        </td>
                     </tr>
                 </c:forEach>
                 <c:if test="${empty repairers}">
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">Aucun réparateur ajouté</td>
+                        <td colspan="7" class="px-6 py-8 text-center text-gray-500">Aucun réparateur ajouté</td>
                     </tr>
                 </c:if>
                 </tbody>

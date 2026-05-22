@@ -7,6 +7,7 @@ import ma.aabs.repair_management_system.authdash.entity.Owner;
 import ma.aabs.repair_management_system.authdash.entity.Repairer;
 import ma.aabs.repair_management_system.authdash.entity.Store;
 import ma.aabs.repair_management_system.authdash.entity.User;
+import ma.aabs.repair_management_system.authdash.entity.UserStatus;
 import ma.aabs.repair_management_system.authdash.repository.RepairOperationRepository;
 import ma.aabs.repair_management_system.authdash.repository.RepairerRepository;
 import ma.aabs.repair_management_system.authdash.repository.StoreRepository;
@@ -21,6 +22,7 @@ import java.security.SecureRandom;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class OwnerService {
@@ -89,6 +91,11 @@ public class OwnerService {
         return repairerRepository.findByOwner(getCurrentOwner());
     }
 
+    public Repairer getRepairer(Long id) {
+        return repairerRepository.findByIdAndOwner(id, getCurrentOwner())
+                .orElseThrow(() -> new RuntimeException("Réparateur introuvable"));
+    }
+
     @Transactional
     public RepairerCreationResult createRepairer(RepairerRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
@@ -98,17 +105,13 @@ public class OwnerService {
             throw new RuntimeException("Cet email est déjà utilisé");
         }
 
-        // Validate store assignment and enforce maxRepairers limit
-        Store store = storeRepository.findByIdAndOwner(request.getStoreId(), getCurrentOwner())
-                .orElseThrow(() -> new RuntimeException("Magasin invalide"));
-        if (store.getRepairers() != null && store.getRepairers().size() >= store.getMaxRepairers()) {
-            throw new RuntimeException("Le nombre maximum de réparateurs pour ce magasin est atteint");
-        }
+        List<Store> stores = getSelectedStores(request.getStoreIds());
+        stores.forEach(store -> validateStoreCapacity(store, null));
         String generatedPassword = generatePassword();
 
         Repairer repairer = new Repairer();
         repairer.setOwner(getCurrentOwner());
-        repairer.setStore(store);
+        repairer.setStores(stores);
         repairer.setUsername(request.getUsername());
         repairer.setEmail(request.getEmail());
         repairer.setPassword(passwordEncoder.encode(generatedPassword));
@@ -124,6 +127,47 @@ public class OwnerService {
         repairer.setCertification(request.getCertification());
 
         return new RepairerCreationResult(repairerRepository.save(repairer), generatedPassword);
+    }
+
+    @Transactional
+    public Repairer updateRepairer(Long id, RepairerRequest request) {
+        Repairer repairer = getRepairer(id);
+
+        userRepository.findByUsername(request.getUsername())
+                .filter(existing -> !existing.getId().equals(repairer.getId()))
+                .ifPresent(existing -> {
+                    throw new RuntimeException("Ce nom d'utilisateur est déjà pris");
+                });
+        userRepository.findByEmail(request.getEmail())
+                .filter(existing -> !existing.getId().equals(repairer.getId()))
+                .ifPresent(existing -> {
+                    throw new RuntimeException("Cet email est déjà utilisé");
+                });
+
+        List<Store> stores = getSelectedStores(request.getStoreIds());
+        stores.forEach(store -> validateStoreCapacity(store, repairer.getId()));
+
+        repairer.setStores(stores);
+        fillRepairer(repairer, request);
+        return repairerRepository.save(repairer);
+    }
+
+    @Transactional
+    public void blockRepairer(Long id) {
+        Repairer repairer = getRepairer(id);
+        repairer.setStatus(UserStatus.BLOCKED);
+        repairer.setEnabled(false);
+        repairer.setAccountNonLocked(false);
+        repairerRepository.save(repairer);
+    }
+
+    @Transactional
+    public void unblockRepairer(Long id) {
+        Repairer repairer = getRepairer(id);
+        repairer.setStatus(UserStatus.ACTIVE);
+        repairer.setEnabled(true);
+        repairer.setAccountNonLocked(true);
+        repairerRepository.save(repairer);
     }
 
     public BigDecimal getTotalGain() {
@@ -153,6 +197,47 @@ public class OwnerService {
         store.setCity(request.getCity());
         store.setActive(request.getActive() == null || request.getActive());
         store.setMaxRepairers(request.getMaxRepairers());
+    }
+
+    private void fillRepairer(Repairer repairer, RepairerRequest request) {
+        repairer.setUsername(request.getUsername());
+        repairer.setEmail(request.getEmail());
+        repairer.setFirstName(request.getFirstName());
+        repairer.setLastName(request.getLastName());
+        repairer.setPhoneNumber(request.getPhoneNumber());
+        repairer.setAddress(request.getAddress());
+        repairer.setSpecialization(request.getSpecialization());
+        repairer.setExperienceYears(request.getExperienceYears());
+        repairer.setHourlyRate(request.getHourlyRate());
+        repairer.setSkills(request.getSkills());
+        repairer.setCertification(request.getCertification());
+    }
+
+    private void validateStoreCapacity(Store store, Long ignoredRepairerId) {
+        if (store.getMaxRepairers() == null) {
+            return;
+        }
+
+        long assignedRepairers = store.getRepairers() == null ? 0 : store.getRepairers().stream()
+                .filter(repairer -> ignoredRepairerId == null || !Objects.equals(repairer.getId(), ignoredRepairerId))
+                .count();
+
+        if (assignedRepairers >= store.getMaxRepairers()) {
+            throw new RuntimeException("Le nombre maximum de réparateurs pour ce magasin est atteint");
+        }
+    }
+
+    private List<Store> getSelectedStores(List<Long> storeIds) {
+        if (storeIds == null || storeIds.isEmpty()) {
+            throw new RuntimeException("Au moins un magasin doit être sélectionné");
+        }
+
+        return storeIds.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .map(storeId -> storeRepository.findByIdAndOwner(storeId, getCurrentOwner())
+                        .orElseThrow(() -> new RuntimeException("Magasin invalide")))
+                .toList();
     }
 
     private String generatePassword() {

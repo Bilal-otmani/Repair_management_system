@@ -32,8 +32,13 @@ public class Repairer extends User {
 
     private String certification;
 
-    @ManyToOne
-    private Store store;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "repairer_stores",
+            joinColumns = @JoinColumn(name = "repairer_id"),
+            inverseJoinColumns = @JoinColumn(name = "store_id")
+    )
+    private List<Store> stores = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "owner_id")

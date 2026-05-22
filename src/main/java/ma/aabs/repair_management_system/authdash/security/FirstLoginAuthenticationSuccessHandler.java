@@ -36,6 +36,11 @@ public class FirstLoginAuthenticationSuccessHandler implements AuthenticationSuc
 
         userRepository.updateLastLogin(user.getId(), LocalDateTime.now());
 
+        if (user.getRole() == UserRole.ADMIN) {
+            redirectStrategy.sendRedirect(request, response, "/admin/owners");
+            return;
+        }
+
         if (user.getRole() == UserRole.REPARATOR && user.isMustChangePassword()) {
             redirectStrategy.sendRedirect(request, response, "/first-login/change-password");
             return;

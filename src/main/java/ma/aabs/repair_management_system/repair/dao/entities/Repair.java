@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import ma.aabs.repair_management_system.authdash.entity.Repairer;
 import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
 import ma.aabs.repair_management_system.repair.dao.mockentities.Repairman;
 

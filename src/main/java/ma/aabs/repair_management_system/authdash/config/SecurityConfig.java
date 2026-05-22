@@ -51,7 +51,9 @@ public class SecurityConfig {
                                 "/reset-password",
                                 "/tracking/**"
                         ).permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/owner/**").hasRole("OWNER")
+                        .requestMatchers("/dashboard/**").hasAnyRole("OWNER","REPARATOR")
                         .requestMatchers("/repairer/**").hasRole("REPARATOR")
                         .anyRequest().authenticated()
                 )

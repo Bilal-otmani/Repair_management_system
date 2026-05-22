@@ -124,4 +124,8 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return enabled && status == UserStatus.ACTIVE;
     }
+
+    public boolean isBlocked() {
+        return status == UserStatus.BLOCKED;
+    }
 }

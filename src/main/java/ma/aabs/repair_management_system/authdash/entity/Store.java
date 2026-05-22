@@ -35,8 +35,8 @@ public class Store {
 
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Repairer> repairers;
+    @ManyToMany(mappedBy = "stores", fetch = FetchType.LAZY)
+    private List<Repairer> repairers = new ArrayList<>();
 
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)

@@ -17,4 +17,5 @@ import lombok.NoArgsConstructor;
 public class Repairman {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
+    /*to be deleted*/
 }
