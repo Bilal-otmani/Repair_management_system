@@ -21,7 +21,7 @@
 <spring:message code="device.note.empty"         var="noteEmpty" />
 <spring:message code="device.note.failed"        var="noteFailed" />
 
-<t:dashboardLayout title="Workshop">
+<t:dashboardLayout title="Workshop" activePage="repairs">
     <jsp:body>
         <div class="max-w-full mx-auto space-y-6">
 

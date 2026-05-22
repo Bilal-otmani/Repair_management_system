@@ -27,7 +27,7 @@
 <spring:message code="repair.form.discard" var="msgDiscard" />
 <spring:message code="repair.form.save.btn" var="msgSave" />
 
-<t:dashboardLayout title="${formTitle}">
+<t:dashboardLayout title="${formTitle}" activePage="repairs">
     <jsp:body>
         <div class="max-w-7xl mx-auto px-6 py-6">
             <!-- Header -->

@@ -1,16 +1,10 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Repair Management System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100">
-<div class="min-h-screen flex items-center justify-center">
-    <div class="bg-white p-8 rounded-lg shadow-md w-96">
+<%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
+
+<layout:homeLayout title="Login">
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100">
+    <div class="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-xl w-96">
         <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Connexion</h2>
 
         <c:if test="${not empty error}">
@@ -67,5 +61,4 @@
         </div>
     </div>
 </div>
-</body>
-</html>
+</layout:homeLayout>

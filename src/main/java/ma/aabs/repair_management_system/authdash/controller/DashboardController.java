@@ -7,7 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-@Controller
+//@Controller
 public class DashboardController {
 
     @GetMapping("/dashboard")
@@ -28,8 +28,5 @@ public class DashboardController {
         return "home/dashboard";
     }
 
-    @GetMapping("/")
-    public String home() {
-        return "redirect:/dashboard";
-    }
+
 }

@@ -4,7 +4,7 @@
 <%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
-<layout:tag title="Dashboard" activePage="dashboard">
+<layout:dashboardLayout title="Dashboard" activePage="dashboard">
     <!-- Statistiques -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div class="bg-white border rounded-lg p-6 shadow-sm hover:shadow-md transition">
@@ -71,4 +71,4 @@
             Aucune activité récente à afficher
         </div>
     </div>
-</layout:tag>
+</layout:dashboardLayout>

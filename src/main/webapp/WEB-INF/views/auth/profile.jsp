@@ -4,7 +4,7 @@
 <%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
-<layout:tag title="Mon Profil" activePage="profile">
+<layout:dashboardLayout title="Mon Profil" activePage="profile">
     <div class="max-w-4xl mx-auto">
         <!-- Messages -->
         <c:if test="${not empty success}">
@@ -218,4 +218,4 @@
             </div>
         </div>
     </div>
-</layout:tag>
+</layout:dashboardLayout>

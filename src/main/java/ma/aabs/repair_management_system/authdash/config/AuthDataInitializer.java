@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 
 @Component
-public class DataInitializer implements CommandLineRunner {
+public class AuthDataInitializer implements CommandLineRunner {
 
     @Autowired
     private UserRepository userRepository;

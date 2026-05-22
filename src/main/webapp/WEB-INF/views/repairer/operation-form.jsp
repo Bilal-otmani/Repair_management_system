@@ -3,7 +3,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
-<layout:tag title="Modifier l'opération" activePage="operations">
+<layout:dashboardLayout title="Modifier l'opération" activePage="operations">
     <div class="max-w-3xl mx-auto bg-white rounded-lg shadow">
         <div class="border-b px-6 py-4">
             <h2 class="text-xl font-semibold text-gray-800">${operation.device}</h2>
@@ -51,4 +51,4 @@
             </form:form>
         </div>
     </div>
-</layout:tag>
+</layout:dashboardLayout>

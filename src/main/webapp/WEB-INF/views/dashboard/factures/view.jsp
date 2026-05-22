@@ -6,7 +6,7 @@
 
 <spring:message code="facture.title" var="pageTitle" />
 
-<t:dashboardLayout title="${pageTitle}">
+<t:dashboardLayout title="${pageTitle}" activePage="repairs">
     <jsp:body>
         <div class="max-w-4xl mx-auto py-12 px-6">
             <!-- Header -->

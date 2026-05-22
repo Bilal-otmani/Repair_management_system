@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
-<layout:tag title="Gains" activePage="gains">
+<layout:dashboardLayout title="Gains" activePage="gains">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div class="bg-white border rounded-lg p-6 shadow-sm">
             <p class="text-gray-500 text-sm">Gain total</p>
@@ -59,4 +59,4 @@
             </div>
         </div>
     </div>
-</layout:tag>
+</layout:dashboardLayout>

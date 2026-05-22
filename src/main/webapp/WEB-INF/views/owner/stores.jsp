@@ -3,7 +3,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
-<layout:tag title="Gestion des magasins" activePage="stores">
+<layout:dashboardLayout title="Gestion des magasins" activePage="stores">
     <c:if test="${not empty success}">
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">${success}</div>
     </c:if>
@@ -94,4 +94,4 @@
             </table>
         </div>
     </div>
-</layout:tag>
+</layout:dashboardLayout>

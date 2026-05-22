@@ -31,7 +31,7 @@
 <spring:message code="repair.delete.btn" var="deleteBtn" />
 <spring:message code="repair.form.cancel" var="cancelBtn" />
 
-<t:dashboardLayout title="${pageTitle}">
+<t:dashboardLayout title="${pageTitle}" activePage="repairs">
     <jsp:body>
         <div class="max-w-7xl mx-auto px-6 py-6">
             <!-- Header Section -->
