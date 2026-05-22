@@ -14,4 +14,6 @@ public interface RepairerRepository extends JpaRepository<Repairer, Long> {
     List<Repairer> findByOwner(Owner owner);
 
     Optional<Repairer> findByIdAndOwner(Long id, Owner owner);
+
+    List<Repairer> findDistinctByStores_IdAndOwner(Long storeId, Owner owner);
 }

@@ -15,7 +15,7 @@ public interface RepairRepo extends JpaRepository<Repair, String>, JpaSpecificat
     Optional<Repair> findTopByClient_PhoneNumberOrderByCreatedAtDesc(String phoneNumber);
     Optional<Repair> findFirstByRepairDevices_ImeiOrderByCreatedAtDesc(String imei);
 
-    @EntityGraph(attributePaths = {"client", "facture"})
+    @EntityGraph(attributePaths = {"client", "facture", "store", "repairer"})
     @Override
     Page<Repair> findAll(Specification<Repair> spec, Pageable pageable);
 }

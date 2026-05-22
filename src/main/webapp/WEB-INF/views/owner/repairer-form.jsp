@@ -45,18 +45,28 @@
                     </div>
                     <div>
                         <label class="block text-gray-700 text-sm font-bold mb-2">Magasins assignés <span class="text-red-500">*</span></label>
-                        <form:select path="storeIds" multiple="true" class="shadow border rounded w-full py-2 px-3 text-gray-700 min-h-28">
-                            <c:forEach var="store" items="${stores}">
-                                <form:option value="${store.id}">
-                                    ${store.name} (${store.city}) -
-                                    <c:choose>
-                                        <c:when test="${store.maxRepairers != null}">${fn:length(store.repairers)}/${store.maxRepairers} réparateurs</c:when>
-                                        <c:otherwise>Pas de limite définie</c:otherwise>
-                                    </c:choose>
-                                </form:option>
-                            </c:forEach>
-                        </form:select>
-                        <p class="text-xs text-gray-500 mt-1">Maintenez Ctrl ou Cmd pour sélectionner plusieurs magasins.</p>
+                        <details class="relative">
+                            <summary class="shadow border rounded w-full py-2 px-3 text-gray-700 cursor-pointer list-none">
+                                Sélectionner un ou plusieurs magasins
+                            </summary>
+                            <div class="absolute z-20 mt-1 w-full bg-white border rounded shadow-lg p-3 max-h-56 overflow-y-auto space-y-2">
+                                <c:forEach var="store" items="${stores}">
+                                    <label class="flex items-start gap-2 text-sm cursor-pointer hover:bg-gray-50 p-1 rounded">
+                                        <form:checkbox path="storeIds" value="${store.id}" class="mt-1"/>
+                                        <span>
+                                            <span class="font-semibold text-gray-800">${store.name}</span>
+                                            <span class="text-gray-500">(${store.city})</span>
+                                            <span class="block text-xs text-gray-500">
+                                                <c:choose>
+                                                    <c:when test="${store.maxRepairers != null}">${fn:length(store.repairers)}/${store.maxRepairers} réparateurs</c:when>
+                                                    <c:otherwise>Pas de limite définie</c:otherwise>
+                                                </c:choose>
+                                            </span>
+                                        </span>
+                                    </label>
+                                </c:forEach>
+                            </div>
+                        </details>
                     </div>
                     <div>
                         <label class="block text-gray-700 text-sm font-bold mb-2">Spécialisation</label>

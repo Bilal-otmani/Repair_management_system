@@ -21,6 +21,12 @@ public class RepairMapper {
                 .id(entity.getId())
                 .clientId(entity.getClient() != null ? entity.getClient().getId() : null)
                 .client(clientMapper.toDTO(entity.getClient()))
+                .storeId(entity.getStore() != null ? entity.getStore().getId() : null)
+                .storeName(entity.getStore() != null ? entity.getStore().getName() : null)
+                .repairerId(entity.getRepairer() != null ? entity.getRepairer().getId() : null)
+                .repairerName(entity.getRepairer() != null
+                        ? entity.getRepairer().getFirstName() + " " + entity.getRepairer().getLastName()
+                        : null)
                 .statusGlobal(entity.getStatusGlobal())
                 .trackingCode(entity.getTrackingCode())
                 .hasFacture(entity.getFacture() != null)

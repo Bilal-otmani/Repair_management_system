@@ -49,7 +49,10 @@ public class InvoicePdfTemplate {
             detailsTable.addCell(refCell);
 
             detailsTable.addCell(createNoBorderCell(facture.getRepair().getClient().getName() + "\n" + facture.getRepair().getClient().getPhoneNumber(), textFont));
-            detailsTable.addCell(createNoBorderCell("Tracking: #" + facture.getRepair().getTrackingCode().substring(0, 8).toUpperCase() + "\nTech ID: " + facture.getRepair().getRepairman().getId().substring(0, 8).toUpperCase(), textFont));
+            String techName = facture.getRepair().getRepairer() == null
+                    ? "N/A"
+                    : facture.getRepair().getRepairer().getFirstName() + " " + facture.getRepair().getRepairer().getLastName();
+            detailsTable.addCell(createNoBorderCell("Tracking: #" + facture.getRepair().getTrackingCode().substring(0, 8).toUpperCase() + "\nTech: " + techName, textFont));
             
             document.add(detailsTable);
             document.add(Chunk.NEWLINE);

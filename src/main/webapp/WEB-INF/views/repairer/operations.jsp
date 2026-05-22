@@ -76,8 +76,41 @@
         <div class="border-b px-6 py-4">
             <h2 class="text-xl font-semibold text-gray-800">Liste des opérations</h2>
         </div>
+        <div class="px-6 py-4 border-b bg-slate-50/70 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <div class="md:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Recherche</label>
+                <input id="operationsSearch" type="text" placeholder="Device, panne, magasin..."
+                       class="w-full border rounded px-3 py-2 text-sm"/>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Magasin</label>
+                <select id="operationsStoreFilter" class="w-full border rounded px-3 py-2 text-sm">
+                    <option value="">Tous</option>
+                    <c:forEach var="store" items="${stores}">
+                        <option value="${store.id}">${store.name}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Statut</label>
+                <select id="operationsStatusFilter" class="w-full border rounded px-3 py-2 text-sm">
+                    <option value="">Tous</option>
+                    <c:forEach var="status" items="${statuses}">
+                        <option value="${status}">${status}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Par page</label>
+                <select id="operationsPageSize" class="w-full border rounded px-3 py-2 text-sm">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                </select>
+            </div>
+        </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full">
+            <table id="operationsTable" class="min-w-full">
                 <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Device</th>
@@ -90,7 +123,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200">
                 <c:forEach var="operation" items="${operations}">
-                    <tr>
+                    <tr data-row="true" data-store="${operation.store.id}" data-status="${operation.status}">
                         <td class="px-6 py-4 font-medium text-gray-900">${operation.device}</td>
                         <td class="px-6 py-4 text-gray-700">${operation.breakdown}</td>
                         <td class="px-6 py-4 text-gray-700">${operation.store.name}</td>
@@ -106,13 +139,30 @@
                         </td>
                     </tr>
                 </c:forEach>
-                <c:if test="${empty operations}">
-                    <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">Aucune opération</td>
-                    </tr>
-                </c:if>
+                <tr data-empty-row="true" class="hidden">
+                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">Aucune opération trouvée</td>
+                </tr>
                 </tbody>
             </table>
         </div>
+        <div class="px-6 py-4 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span id="operationsResultLabel" class="text-xs font-bold text-slate-500"></span>
+            <div id="operationsPagination" class="flex items-center gap-2"></div>
+        </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setupClientTable({
+                tableId: 'operationsTable',
+                searchId: 'operationsSearch',
+                pageSizeId: 'operationsPageSize',
+                resultLabelId: 'operationsResultLabel',
+                paginationId: 'operationsPagination',
+                filters: [
+                    { id: 'operationsStoreFilter', dataKey: 'store' },
+                    { id: 'operationsStatusFilter', dataKey: 'status' }
+                ]
+            });
+        });
+    </script>
 </layout:dashboardLayout>

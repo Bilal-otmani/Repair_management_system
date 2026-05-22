@@ -86,6 +86,44 @@
                         </div>
                     </section>
 
+                    <!-- Assignment Section -->
+                    <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-gray-100 bg-gray-50/50">
+                            <t:sectionHeader title="Affectation">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Magasin et réparateur</span>
+                            </t:sectionHeader>
+                        </div>
+
+                        <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide">Magasin</label>
+                                <form:select path="storeId" id="storeSelect" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all text-sm outline-none appearance-none cursor-pointer">
+                                    <form:option value="" label="Choisir un magasin"/>
+                                    <c:forEach var="store" items="${stores}">
+                                        <form:option value="${store.id}">${store.name} (${store.city})</form:option>
+                                    </c:forEach>
+                                </form:select>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide">Réparateur</label>
+                                <form:select path="repairerId" id="repairerSelect" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all text-sm outline-none appearance-none cursor-pointer">
+                                    <form:option value="" label="Choisir un réparateur"/>
+                                    <c:forEach var="repairer" items="${repairers}">
+                                        <c:set var="repairerStoreIds" value=","/>
+                                        <c:forEach var="store" items="${repairer.stores}">
+                                            <c:set var="repairerStoreIds" value="${repairerStoreIds}${store.id},"/>
+                                        </c:forEach>
+                                        <form:option value="${repairer.id}" data-store-ids="${repairerStoreIds}">
+                                            ${repairer.firstName} ${repairer.lastName}
+                                        </form:option>
+                                    </c:forEach>
+                                </form:select>
+                                <p class="text-xs text-gray-500 mt-1">La liste change selon le magasin choisi.</p>
+                            </div>
+                        </div>
+                    </section>
+
                     <!-- Hardware Section -->
                     <section class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                         <div class="p-4 border-b border-gray-100 bg-gray-50/50">
@@ -184,6 +222,8 @@
                 const newSection         = document.getElementById('newClientSection');
                 const clientIdSelect     = document.querySelector('select[name="clientId"]');
                 const newClientInputs    = document.querySelectorAll('#newClientSection input');
+                const storeSelect        = document.getElementById('storeSelect');
+                const repairerSelect     = document.getElementById('repairerSelect');
 
                 function calculateTotal() {
                     let total = 0;
@@ -216,6 +256,26 @@
 
                 existingBtn.addEventListener('click', () => switchClientMode(false));
                 newBtn.addEventListener('click',      () => switchClientMode(true));
+
+                function filterRepairersByStore() {
+                    if (!storeSelect || !repairerSelect) return;
+                    const selectedStore = storeSelect.value;
+                    Array.from(repairerSelect.options).forEach(option => {
+                        if (!option.value) {
+                            option.hidden = false;
+                            return;
+                        }
+                        const storeIds = option.dataset.storeIds || '';
+                        const visible = selectedStore && storeIds.includes(',' + selectedStore + ',');
+                        option.hidden = !visible;
+                        if (!visible && option.selected) option.selected = false;
+                    });
+                }
+
+                if (storeSelect && repairerSelect) {
+                    storeSelect.addEventListener('change', filterRepairersByStore);
+                    filterRepairersByStore();
+                }
 
                 container.addEventListener('input', function(e) {
                     if (e.target.closest('.device-price')) calculateTotal();

@@ -6,8 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import ma.aabs.repair_management_system.authdash.entity.Repairer;
+import ma.aabs.repair_management_system.authdash.entity.Store;
 import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
-import ma.aabs.repair_management_system.repair.dao.mockentities.Repairman;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -26,8 +26,13 @@ public class Repair {
     private String id;
     @ManyToOne
     private Client client;
+
     @ManyToOne
-    private Repairman repairman;
+    private Store store;
+
+    @ManyToOne
+    private Repairer repairer;
+
     @OneToMany(mappedBy = "repair", cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 20)
     private List<RepairDevice> repairDevices;

@@ -21,6 +21,12 @@ public class RepairDTO {
     private String clientId;
     
     private ClientDTO newClient;
+
+    private Long storeId;
+    private String storeName;
+
+    private Long repairerId;
+    private String repairerName;
     
     @Valid
     private List<RepairDeviceDTO> repairDevices;

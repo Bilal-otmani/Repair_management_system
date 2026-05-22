@@ -2,6 +2,8 @@ package ma.aabs.repair_management_system.repair.dao.specs;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
+import ma.aabs.repair_management_system.authdash.entity.Owner;
+import ma.aabs.repair_management_system.authdash.entity.Repairer;
 import ma.aabs.repair_management_system.repair.dao.entities.Repair;
 import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,5 +27,21 @@ public class RepairSpecs {
                     cb.like(cb.lower(clientJoin.get("phoneNumber")), pattern)
             );
         };
+    }
+
+    public static Specification<Repair> hasStore(Long storeId) {
+        return (root, query, cb) -> storeId == null ? null : cb.equal(root.get("store").get("id"), storeId);
+    }
+
+    public static Specification<Repair> hasRepairer(Long repairerId) {
+        return (root, query, cb) -> repairerId == null ? null : cb.equal(root.get("repairer").get("id"), repairerId);
+    }
+
+    public static Specification<Repair> belongsToOwner(Owner owner) {
+        return (root, query, cb) -> owner == null ? null : cb.equal(root.get("store").get("owner"), owner);
+    }
+
+    public static Specification<Repair> belongsToRepairer(Repairer repairer) {
+        return (root, query, cb) -> repairer == null ? null : cb.equal(root.get("repairer"), repairer);
     }
 }

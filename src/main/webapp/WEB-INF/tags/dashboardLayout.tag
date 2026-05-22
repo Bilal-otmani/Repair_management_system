@@ -154,7 +154,7 @@
                 </div>
             </div>
         </header>
-        <main class="flex-grow overflow-y-auto p-10 bg-slate-50/30">
+        <main class="flex-grow overflow-y-auto p-4 sm:p-5 lg:p-5 bg-slate-50/30">
             <jsp:doBody />
         </main>
     </div>
@@ -166,6 +166,95 @@
         }
         setInterval(updateClock, 1000);
         updateClock();
+
+        function setupClientTable(options) {
+            const table = document.getElementById(options.tableId);
+            if (!table) return;
+
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr[data-row="true"]'));
+            const emptyRow = tbody.querySelector('tr[data-empty-row="true"]');
+            const searchInput = options.searchId ? document.getElementById(options.searchId) : null;
+            const pageSizeSelect = options.pageSizeId ? document.getElementById(options.pageSizeId) : null;
+            const resultLabel = options.resultLabelId ? document.getElementById(options.resultLabelId) : null;
+            const pagination = options.paginationId ? document.getElementById(options.paginationId) : null;
+            let currentPage = 1;
+
+            function matchesFilters(row) {
+                const searchValue = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                if (searchValue && !row.textContent.toLowerCase().includes(searchValue)) {
+                    return false;
+                }
+
+                return (options.filters || []).every(function (filter) {
+                    const control = document.getElementById(filter.id);
+                    if (!control || !control.value) return true;
+                    const rowValue = row.dataset[filter.dataKey] || '';
+                    if (filter.contains) {
+                        return rowValue.indexOf(control.value) !== -1;
+                    }
+                    return rowValue === control.value;
+                });
+            }
+
+            function render() {
+                const pageSize = pageSizeSelect ? parseInt(pageSizeSelect.value, 10) : 10;
+                const filteredRows = rows.filter(matchesFilters);
+                const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+                currentPage = Math.min(currentPage, totalPages);
+                const start = (currentPage - 1) * pageSize;
+                const visibleRows = filteredRows.slice(start, start + pageSize);
+
+                rows.forEach(function (row) { row.classList.add('hidden'); });
+                visibleRows.forEach(function (row) { row.classList.remove('hidden'); });
+
+                if (emptyRow) {
+                    emptyRow.classList.toggle('hidden', filteredRows.length !== 0);
+                }
+
+                if (resultLabel) {
+                    const first = filteredRows.length === 0 ? 0 : start + 1;
+                    const last = Math.min(start + pageSize, filteredRows.length);
+                    resultLabel.textContent = first + '-' + last + ' / ' + filteredRows.length;
+                }
+
+                if (pagination) {
+                    pagination.innerHTML = '';
+                    const previous = document.createElement('button');
+                    previous.type = 'button';
+                    previous.textContent = 'Précédent';
+                    previous.className = 'px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40';
+                    previous.disabled = currentPage === 1;
+                    previous.onclick = function () { currentPage--; render(); };
+                    pagination.appendChild(previous);
+
+                    const pageInfo = document.createElement('span');
+                    pageInfo.className = 'px-3 py-2 text-xs font-bold text-slate-500';
+                    pageInfo.textContent = currentPage + ' / ' + totalPages;
+                    pagination.appendChild(pageInfo);
+
+                    const next = document.createElement('button');
+                    next.type = 'button';
+                    next.textContent = 'Suivant';
+                    next.className = 'px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40';
+                    next.disabled = currentPage === totalPages;
+                    next.onclick = function () { currentPage++; render(); };
+                    pagination.appendChild(next);
+                }
+            }
+
+            const controls = [searchInput, pageSizeSelect].filter(Boolean);
+            (options.filters || []).forEach(function (filter) {
+                const control = document.getElementById(filter.id);
+                if (control) controls.push(control);
+            });
+            controls.forEach(function (control) {
+                control.addEventListener('input', function () { currentPage = 1; render(); });
+                control.addEventListener('change', function () { currentPage = 1; render(); });
+            });
+
+            render();
+        }
     </script>
     </body>
     </html>

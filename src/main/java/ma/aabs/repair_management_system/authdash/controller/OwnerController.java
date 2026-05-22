@@ -78,7 +78,7 @@ public class OwnerController {
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("error", "Le nom du magasin est obligatoire");
-            return "redirect:/owner/stores/" + id + "/edit";
+            return "redirect:/owner/stores";
         }
 
         try {
@@ -174,7 +174,7 @@ public class OwnerController {
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             redirectAttributes.addFlashAttribute("error", "Veuillez remplir les champs obligatoires");
-            return "redirect:/owner/repairers/" + id + "/edit";
+            return "redirect:/owner/repairers";
         }
 
         try {
@@ -183,7 +183,7 @@ public class OwnerController {
             return "redirect:/owner/repairers";
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/owner/repairers/" + id + "/edit";
+            return "redirect:/owner/repairers";
         }
     }
 

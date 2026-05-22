@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -84,6 +85,13 @@ public class OwnerService {
     @Transactional
     public void deleteStore(Long id) {
         Store store = getStore(id);
+        if (store.getRepairers() != null) {
+            store.getRepairers().forEach(repairer -> {
+                if (repairer.getStores() != null) {
+                    repairer.getStores().removeIf(assignedStore -> Objects.equals(assignedStore.getId(), store.getId()));
+                }
+            });
+        }
         storeRepository.delete(store);
     }
 
@@ -111,7 +119,8 @@ public class OwnerService {
 
         Repairer repairer = new Repairer();
         repairer.setOwner(getCurrentOwner());
-        repairer.setStores(stores);
+        repairer.getStores().clear();
+        repairer.getStores().addAll(stores);
         repairer.setUsername(request.getUsername());
         repairer.setEmail(request.getEmail());
         repairer.setPassword(passwordEncoder.encode(generatedPassword));
@@ -147,7 +156,8 @@ public class OwnerService {
         List<Store> stores = getSelectedStores(request.getStoreIds());
         stores.forEach(store -> validateStoreCapacity(store, repairer.getId()));
 
-        repairer.setStores(stores);
+        repairer.getStores().clear();
+        repairer.getStores().addAll(stores);
         fillRepairer(repairer, request);
         return repairerRepository.save(repairer);
     }
@@ -237,7 +247,7 @@ public class OwnerService {
                 .distinct()
                 .map(storeId -> storeRepository.findByIdAndOwner(storeId, getCurrentOwner())
                         .orElseThrow(() -> new RuntimeException("Magasin invalide")))
-                .toList();
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     private String generatePassword() {

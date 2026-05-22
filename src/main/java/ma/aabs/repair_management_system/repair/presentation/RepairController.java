@@ -34,15 +34,21 @@ public class RepairController {
     public String list(
             @RequestParam(value = "query", required = false) String query,
             @RequestParam(value = "status", required = false) Integer status,
+            @RequestParam(value = "storeId", required = false) Long storeId,
+            @RequestParam(value = "repairerId", required = false) Long repairerId,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Model model) {
 
-        Page<RepairDTO> repairsPage = repairService.search(query, status, pageable);
+        Page<RepairDTO> repairsPage = repairService.search(query, status, storeId, repairerId, pageable);
         
         model.addAttribute("repairsPage", repairsPage);
         model.addAttribute("repairs", repairsPage.getContent());
         model.addAttribute("query", query);
         model.addAttribute("status", status);
+        model.addAttribute("storeId", storeId);
+        model.addAttribute("repairerId", repairerId);
+        model.addAttribute("stores", repairService.getAvailableStores());
+        model.addAttribute("repairers", repairService.getAvailableRepairers());
 
         Sort.Order order = pageable.getSort().stream().findFirst().orElse(null);
         if (order != null) {
@@ -61,6 +67,8 @@ public class RepairController {
         
         model.addAttribute("repair", repair);
         model.addAttribute("clients", clientRepo.findAll());
+        model.addAttribute("stores", repairService.getAvailableStores());
+        model.addAttribute("repairers", repairService.getAvailableRepairers());
         return "dashboard/repairs/form";
     }
 
@@ -68,6 +76,8 @@ public class RepairController {
     public String save(@Valid @ModelAttribute("repair") RepairDTO repair, BindingResult result, Model model, RedirectAttributes ra) {
         if (result.hasErrors()) {
             model.addAttribute("clients", clientRepo.findAll());
+            model.addAttribute("stores", repairService.getAvailableStores());
+            model.addAttribute("repairers", repairService.getAvailableRepairers());
             return "dashboard/repairs/form";
         }
         repairService.create(repair);
@@ -79,6 +89,8 @@ public class RepairController {
     public String editForm(@PathVariable String id, Model model) {
         model.addAttribute("repair", repairService.findById(id));
         model.addAttribute("clients", clientRepo.findAll());
+        model.addAttribute("stores", repairService.getAvailableStores());
+        model.addAttribute("repairers", repairService.getAvailableRepairers());
         return "dashboard/repairs/form";
     }
 
@@ -86,6 +98,8 @@ public class RepairController {
     public String update(@PathVariable String id, @Valid @ModelAttribute("repair") RepairDTO repair, BindingResult result, Model model, RedirectAttributes ra) {
         if (result.hasErrors()) {
             model.addAttribute("clients", clientRepo.findAll());
+            model.addAttribute("stores", repairService.getAvailableStores());
+            model.addAttribute("repairers", repairService.getAvailableRepairers());
             return "dashboard/repairs/form";
         }
         repairService.update(id, repair);

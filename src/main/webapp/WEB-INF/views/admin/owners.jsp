@@ -82,11 +82,37 @@
     </div>
 
     <div class="bg-white rounded-lg shadow">
-        <div class="border-b px-6 py-4">
-            <h2 class="text-xl font-semibold text-gray-800">Owners</h2>
+        <div class="border-b px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-semibold text-gray-800">Owners</h2>
+                <p class="text-sm text-gray-500 mt-1">Rechercher, filtrer et gérer les comptes owners.</p>
+            </div>
+        </div>
+        <div class="px-6 py-4 border-b bg-slate-50/70 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div class="md:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Recherche</label>
+                <input id="ownersSearch" type="text" placeholder="Nom, email, entreprise, téléphone..."
+                       class="w-full border rounded px-3 py-2 text-sm"/>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Compte</label>
+                <select id="ownersAccountFilter" class="w-full border rounded px-3 py-2 text-sm">
+                    <option value="">Tous</option>
+                    <option value="active">Actif</option>
+                    <option value="blocked">Bloqué</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Par page</label>
+                <select id="ownersPageSize" class="w-full border rounded px-3 py-2 text-sm">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                </select>
+            </div>
         </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full">
+            <table id="ownersTable" class="min-w-full">
                 <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Owner</th>
@@ -99,7 +125,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200">
                 <c:forEach var="owner" items="${owners}">
-                    <tr>
+                    <tr data-row="true" data-account="${owner.blocked ? 'blocked' : 'active'}">
                         <td class="px-6 py-4">
                             <div class="font-medium text-gray-900">${owner.firstName} ${owner.lastName}</div>
                             <div class="text-sm text-gray-500">${owner.username}</div>
@@ -140,13 +166,29 @@
                         </td>
                     </tr>
                 </c:forEach>
-                <c:if test="${empty owners}">
-                    <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">Aucun owner ajouté</td>
-                    </tr>
-                </c:if>
+                <tr data-empty-row="true" class="hidden">
+                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">Aucun owner trouvé</td>
+                </tr>
                 </tbody>
             </table>
         </div>
+        <div class="px-6 py-4 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span id="ownersResultLabel" class="text-xs font-bold text-slate-500"></span>
+            <div id="ownersPagination" class="flex items-center gap-2"></div>
+        </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            setupClientTable({
+                tableId: 'ownersTable',
+                searchId: 'ownersSearch',
+                pageSizeId: 'ownersPageSize',
+                resultLabelId: 'ownersResultLabel',
+                paginationId: 'ownersPagination',
+                filters: [
+                    { id: 'ownersAccountFilter', dataKey: 'account' }
+                ]
+            });
+        });
+    </script>
 </layout:dashboardLayout>
