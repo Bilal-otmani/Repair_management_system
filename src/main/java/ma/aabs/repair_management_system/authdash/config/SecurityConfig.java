@@ -1,6 +1,9 @@
 package ma.aabs.repair_management_system.authdash.config;
 
+import ma.aabs.repair_management_system.authdash.repository.UserRepository;
 import ma.aabs.repair_management_system.authdash.security.CustomUserDetailsService;
+import ma.aabs.repair_management_system.authdash.security.FirstLoginAuthenticationSuccessHandler;
+import ma.aabs.repair_management_system.authdash.security.ForcePasswordChangeFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -18,6 +22,12 @@ public class SecurityConfig {
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
+
+    @Autowired
+    private FirstLoginAuthenticationSuccessHandler firstLoginAuthenticationSuccessHandler;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -38,7 +48,8 @@ public class SecurityConfig {
                                 "/error",
                                 "/WEB-INF/views/**",
                                 "/forgot-password",
-                                "/reset-password"
+                                "/reset-password",
+                                "/tracking/**"
                         ).permitAll()
                         .requestMatchers("/owner/**").hasRole("OWNER")
                         .requestMatchers("/repairer/**").hasRole("REPARATOR")
@@ -49,7 +60,7 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("usernameOrEmail")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/dashboard", true)
+                        .successHandler(firstLoginAuthenticationSuccessHandler)
                         .permitAll()
                 )
                 .logout(logout -> logout
@@ -58,7 +69,8 @@ public class SecurityConfig {
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                         .permitAll()
-                );
+                )
+                .addFilterAfter(new ForcePasswordChangeFilter(userRepository), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
@@ -67,6 +68,21 @@
                         <label class="block text-gray-700 text-sm font-bold mb-2">Compétences</label>
                         <form:textarea path="skills" rows="2" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"/>
                     </div>
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Magasin assigné <span class="text-red-500">*</span></label>
+                        <form:select path="storeId" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                            <form:option value="" label="-- Sélectionner un magasin --"/>
+                            <c:forEach var="store" items="${stores}">
+                                <form:option value="${store.id}">
+                                    ${store.name} (${store.city}) &mdash;
+                                    <c:choose>
+                                        <c:when test="${store.maxRepairers != null}">${fn:length(store.repairers)}/${store.maxRepairers} réparateurs</c:when>
+                                        <c:otherwise>Pas de limite définie</c:otherwise>
+                                    </c:choose>
+                                </form:option>
+                            </c:forEach>
+                        </form:select>
+                    </div>
                 </div>
                 <div class="flex justify-end mt-5">
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
@@ -88,6 +104,7 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Réparateur</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Spécialisation</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Magasin</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Disponibilité</th>
                 </tr>
                 </thead>
@@ -104,6 +121,17 @@
                         </td>
                         <td class="px-6 py-4 text-gray-700">${repairer.specialization}</td>
                         <td class="px-6 py-4">
+                            <c:choose>
+                                <c:when test="${repairer.store != null}">
+                                    <div class="font-medium text-gray-800">${repairer.store.name}</div>
+                                    <div class="text-xs text-gray-500">${repairer.store.city}</div>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="text-gray-400 italic">Non assigné</span>
+                                </c:otherwise>
+                            </c:choose>
+                        </td>
+                        <td class="px-6 py-4">
                             <span class="px-2 py-1 text-xs rounded-full ${repairer.available ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
                                 ${repairer.available ? 'Disponible' : 'Indisponible'}
                             </span>
@@ -112,7 +140,7 @@
                 </c:forEach>
                 <c:if test="${empty repairers}">
                     <tr>
-                        <td colspan="4" class="px-6 py-8 text-center text-gray-500">Aucun réparateur ajouté</td>
+                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">Aucun réparateur ajouté</td>
                     </tr>
                 </c:if>
                 </tbody>

@@ -57,6 +57,8 @@ public class User implements UserDetails {
 
     private LocalDateTime lastLogin;
 
+    private boolean mustChangePassword = false;
+
     private String resetPasswordToken;
 
     private LocalDateTime resetPasswordTokenExpiryDate;

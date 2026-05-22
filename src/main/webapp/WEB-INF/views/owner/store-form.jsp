@@ -29,6 +29,10 @@
                             <form:option value="false">Inactif</form:option>
                         </form:select>
                     </div>
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Nombre max de réparateurs</label>
+                        <form:input path="maxRepairers" type="number" min="1" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"/>
+                    </div>
                     <div class="md:col-span-2">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Adresse</label>
                         <form:textarea path="address" rows="2" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"/>

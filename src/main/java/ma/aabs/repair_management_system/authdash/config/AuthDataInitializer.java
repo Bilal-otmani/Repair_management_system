@@ -69,6 +69,7 @@ public class AuthDataInitializer implements CommandLineRunner {
         repairer.setUsername("reparator");
         repairer.setEmail("reparator@repair.com");
         repairer.setPassword(passwordEncoder.encode("reparator123"));
+        repairer.setMustChangePassword(true);
         repairer.setFirstName("Marie");
         repairer.setLastName("Martin");
         repairer.setRole(UserRole.REPARATOR);

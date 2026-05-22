@@ -33,6 +33,9 @@ public class Repairer extends User {
     private String certification;
 
     @ManyToOne
+    private Store store;
+
+    @ManyToOne
     @JoinColumn(name = "owner_id")
     private Owner owner;
 

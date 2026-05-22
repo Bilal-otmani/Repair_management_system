@@ -35,9 +35,15 @@ public class Store {
 
     private LocalDateTime updatedAt;
 
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Repairer> repairers;
+
     @ManyToOne
     @JoinColumn(name = "owner_id", nullable = false)
     private Owner owner;
+
+    @Column(nullable = false)
+    private Integer maxRepairers; // Maximum number of repairers allowed for this store
 
     @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<RepairOperation> operations = new ArrayList<>();

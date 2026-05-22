@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
 
@@ -37,6 +38,10 @@
                             <form:option value="false">Inactif</form:option>
                         </form:select>
                     </div>
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Nombre max de réparateurs</label>
+                        <form:input path="maxRepairers" type="number" min="1" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700" placeholder="ex: 5"/>
+                    </div>
                     <div class="md:col-span-2">
                         <label class="block text-gray-700 text-sm font-bold mb-2">Adresse</label>
                         <form:textarea path="address" rows="2" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"/>
@@ -62,6 +67,7 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ville</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Téléphone</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Max Réparateurs</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
@@ -72,6 +78,11 @@
                         <td class="px-6 py-4 font-medium text-gray-900">${store.name}</td>
                         <td class="px-6 py-4 text-gray-700">${store.city}</td>
                         <td class="px-6 py-4 text-gray-700">${store.phoneNumber}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                ${fn:length(store.repairers)} / ${store.maxRepairers}
+                            </span>
+                        </td>
                         <td class="px-6 py-4">
                             <span class="px-2 py-1 text-xs rounded-full ${store.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
                                 ${store.active ? 'Actif' : 'Inactif'}
@@ -87,7 +98,7 @@
                 </c:forEach>
                 <c:if test="${empty stores}">
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">Aucun magasin ajouté</td>
+                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">Aucun magasin ajouté</td>
                     </tr>
                 </c:if>
                 </tbody>

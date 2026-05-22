@@ -2,6 +2,7 @@ package ma.aabs.repair_management_system.authdash.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -35,4 +36,7 @@ public class RepairerRequest {
     private String skills;
 
     private String certification;
+
+    @NotNull(message = "Le magasin est requis")
+    private Long storeId;
 }

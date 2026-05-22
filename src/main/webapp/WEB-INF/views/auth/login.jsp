@@ -54,11 +54,11 @@
             </div>
         </form:form>
 
-        <div class="mt-4 text-center">
+<%--        <div class="mt-4 text-center">
             <p class="text-gray-600">Pas encore de compte ?
                 <a href="${pageContext.request.contextPath}/register" class="text-blue-500 hover:text-blue-700">S'inscrire</a>
             </p>
-        </div>
+        </div>--%>
     </div>
 </div>
 </layout:homeLayout>

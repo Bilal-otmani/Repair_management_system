@@ -59,6 +59,7 @@ public class OwnerController {
         request.setPhoneNumber(store.getPhoneNumber());
         request.setCity(store.getCity());
         request.setActive(store.isActive());
+        request.setMaxRepairers(store.getMaxRepairers());
 
         model.addAttribute("store", store);
         model.addAttribute("storeRequest", request);
@@ -101,6 +102,7 @@ public class OwnerController {
     public String repairers(Model model) {
         model.addAttribute("repairers", ownerService.getRepairers());
         model.addAttribute("repairerRequest", new RepairerRequest());
+        model.addAttribute("stores", ownerService.getStores());
         return "owner/repairers";
     }
 

@@ -207,7 +207,12 @@ public class AuthService {
             throw new RuntimeException("New password and confirm password do not match!");
         }
 
+        if (passwordEncoder.matches(passwordRequest.getNewPassword(), user.getPassword())) {
+            throw new RuntimeException("Le nouveau mot de passe doit être différent du mot de passe actuel");
+        }
+
         user.setPassword(passwordEncoder.encode(passwordRequest.getNewPassword()));
+        user.setMustChangePassword(false);
         userRepository.save(user);
     }
 

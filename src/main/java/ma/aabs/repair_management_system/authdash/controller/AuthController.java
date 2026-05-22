@@ -72,7 +72,7 @@ public class AuthController {
         return "redirect:/login";
     }
 
-    @GetMapping("/register")
+    /*@GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("registerRequest", new RegisterRequest());
         return "auth/register";
@@ -96,5 +96,5 @@ public class AuthController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/register";
         }
-    }
+    }*/
 }

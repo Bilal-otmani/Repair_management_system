@@ -98,13 +98,21 @@ public class OwnerService {
             throw new RuntimeException("Cet email est déjà utilisé");
         }
 
+        // Validate store assignment and enforce maxRepairers limit
+        Store store = storeRepository.findByIdAndOwner(request.getStoreId(), getCurrentOwner())
+                .orElseThrow(() -> new RuntimeException("Magasin invalide"));
+        if (store.getRepairers() != null && store.getRepairers().size() >= store.getMaxRepairers()) {
+            throw new RuntimeException("Le nombre maximum de réparateurs pour ce magasin est atteint");
+        }
         String generatedPassword = generatePassword();
 
         Repairer repairer = new Repairer();
         repairer.setOwner(getCurrentOwner());
+        repairer.setStore(store);
         repairer.setUsername(request.getUsername());
         repairer.setEmail(request.getEmail());
         repairer.setPassword(passwordEncoder.encode(generatedPassword));
+        repairer.setMustChangePassword(true);
         repairer.setFirstName(request.getFirstName());
         repairer.setLastName(request.getLastName());
         repairer.setPhoneNumber(request.getPhoneNumber());
@@ -144,6 +152,7 @@ public class OwnerService {
         store.setPhoneNumber(request.getPhoneNumber());
         store.setCity(request.getCity());
         store.setActive(request.getActive() == null || request.getActive());
+        store.setMaxRepairers(request.getMaxRepairers());
     }
 
     private String generatePassword() {
