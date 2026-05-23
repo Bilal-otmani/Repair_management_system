@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface RepairRepo extends JpaRepository<Repair, String>, JpaSpecificationExecutor<Repair> {
@@ -18,4 +19,7 @@ public interface RepairRepo extends JpaRepository<Repair, String>, JpaSpecificat
     @EntityGraph(attributePaths = {"client", "facture", "store", "repairer"})
     @Override
     Page<Repair> findAll(Specification<Repair> spec, Pageable pageable);
+
+    @Override
+    List<Repair> findAll(Specification<Repair> spec);
 }

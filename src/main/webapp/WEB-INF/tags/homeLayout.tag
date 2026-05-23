@@ -1,11 +1,13 @@
 <%@tag description="Public Page Layout" pageEncoding="utf-8"%>
 <%@taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <%@attribute name="title" required="true"%>
 <!doctype html>
-<html lang="${pageContext.response.locale.language}" dir="${pageContext.response.locale.language == 'ar' ? 'rtl' : 'ltr'}" class="h-full bg-white">
+<html lang="${pageContext.response.locale.language}" dir="${pageContext.response.locale.language == 'ar' ? 'rtl' : 'ltr'}" class="h-full bg-white scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <title>${title} | <spring:message code="app.title" /></title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,10 +48,12 @@
                           ${pageContext.response.locale.language == 'ar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}">AR</a>
             </div>
             <!-- Dashboard link -->
-            <a href="${pageContext.request.contextPath}/dashboard"
-               class="px-4 py-2 bg-slate-900 hover:bg-red-600 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-xl transition-colors">
-                <spring:message code="nav.dashboard" />
-            </a>
+            <sec:authorize access="isAuthenticated()">
+                <a href="${pageContext.request.contextPath}/dashboard"
+                   class="px-4 py-2 bg-slate-900 hover:bg-red-600 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-xl transition-colors">
+                    <spring:message code="nav.dashboard" />
+                </a>
+            </sec:authorize>
         </div>
     </header>
 

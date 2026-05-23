@@ -1,13 +1,13 @@
-package ma.aabs.repair_management_system.authdash.security;
+package ma.aabs.repair_management_system.auth.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

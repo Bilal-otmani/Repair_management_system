@@ -5,9 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.Store;
-import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -39,7 +38,11 @@ public class Repair {
     
     @OneToOne(mappedBy = "repair", cascade = CascadeType.REMOVE)
     private Facture facture;
-    
+
+    @OneToMany(mappedBy = "repair", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<Payment> payments;
+
     private int statusGlobal;
     private String trackingCode;
 

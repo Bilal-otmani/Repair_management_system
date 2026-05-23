@@ -1,10 +1,11 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.auth.service.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
+import org.springframework.web.multipart.MultipartFile;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
 
 @Data
 public class RegisterRequest {
@@ -40,4 +41,6 @@ public class RegisterRequest {
     private String businessLicense;
     private String website;
     private String companyDescription;
+
+    private MultipartFile profileImageFile;
 }

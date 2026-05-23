@@ -37,6 +37,24 @@ public class FactureServiceImpl implements FactureService {
     }
 
     @Override
+    @Transactional
+    public Facture createInvoice(Repair repair, double discount) {
+        Facture facture = factureRepo.findByRepairId(repair.getId())
+                .orElse(Facture.builder()
+                        .repair(repair)
+                        .build());
+
+        double totalAmount = repair.getRepairDevices().stream()
+                .mapToDouble(RepairDevice::getPrice)
+                .sum();
+
+        facture.setTotalAmount(Math.max(0, totalAmount - discount));
+        facture.setPaid(true);
+        facture.setDate(LocalDateTime.now());
+        return factureRepo.save(facture);
+    }
+
+    @Override
     public Optional<Facture> findByRepairId(String repairId) {
         return factureRepo.findByRepairId(repairId);
     }

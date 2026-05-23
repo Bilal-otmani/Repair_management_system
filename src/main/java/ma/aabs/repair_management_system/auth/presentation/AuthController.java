@@ -1,12 +1,15 @@
-package ma.aabs.repair_management_system.authdash.controller;
+package ma.aabs.repair_management_system.auth.presentation;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import ma.aabs.repair_management_system.authdash.dto.*;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.service.AuthService;
+import lombok.RequiredArgsConstructor;
+import ma.aabs.repair_management_system.auth.service.dto.ForgotPasswordRequest;
+import ma.aabs.repair_management_system.auth.service.dto.LoginRequest;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.service.dto.ResetPasswordRequest;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,10 +21,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Autowired
-    private AuthService authService;
+    private final AuthService authService;
 
     @GetMapping("/login")
     public String showLoginForm(@RequestParam(value = "error", required = false) String error,
@@ -69,36 +72,73 @@ public class AuthController {
 
     @GetMapping("/signout")
     public String logout(HttpServletRequest request,
-                         HttpServletResponse response,
-                         RedirectAttributes redirectAttributes) {
+                         HttpServletResponse response) {
         authService.logout(request, response);
-//        redirectAttributes.addFlashAttribute("success", "Vous avez été déconnecté avec succès");
         return "redirect:/login";
     }
 
-    /*@GetMapping("/register")
-    public String showRegisterForm(Model model) {
-        model.addAttribute("registerRequest", new RegisterRequest());
-        return "auth/register";
+    @GetMapping("/forgot-password")
+    public String showForgotPasswordForm(Model model) {
+        model.addAttribute("forgotPasswordRequest", new ForgotPasswordRequest());
+        return "auth/forgot-password";
     }
 
-    @PostMapping("/register")
-    public String processRegister(@Valid @ModelAttribute("registerRequest") RegisterRequest registerRequest,
-                                  BindingResult result,
-                                  RedirectAttributes redirectAttributes) {
+    @PostMapping("/forgot-password")
+    public String processForgotPassword(@Valid @ModelAttribute("forgotPasswordRequest") ForgotPasswordRequest request,
+                                        BindingResult result,
+                                        RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            return "auth/register";
+            return "auth/forgot-password";
         }
 
         try {
-            // Enregistrer uniquement des propriétaires (OWNER)
-            User user = authService.registerOwner(registerRequest);
+            authService.sendResetToken(request.getEmail());
             redirectAttributes.addFlashAttribute("success",
-                    "Inscription réussie ! Vous pouvez maintenant vous connecter en tant que propriétaire.");
+                    "Un email de réinitialisation a été envoyé à votre adresse email.");
             return "redirect:/login";
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/register";
+            return "redirect:/forgot-password";
         }
-    }*/
+    }
+
+    @GetMapping("/reset-password")
+    public String showResetPasswordForm(@RequestParam("token") String token,
+                                        Model model,
+                                        RedirectAttributes redirectAttributes) {
+        if (!authService.isValidToken(token)) {
+            redirectAttributes.addFlashAttribute("error", "Le lien de réinitialisation est invalide ou a expiré.");
+            return "redirect:/forgot-password";
+        }
+
+        ResetPasswordRequest resetRequest = new ResetPasswordRequest();
+        resetRequest.setToken(token);
+        model.addAttribute("resetPasswordRequest", resetRequest);
+        return "auth/reset-password";
+    }
+
+    @PostMapping("/reset-password")
+    public String processResetPassword(@Valid @ModelAttribute("resetPasswordRequest") ResetPasswordRequest request,
+                                       BindingResult result,
+                                       RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            return "auth/reset-password";
+        }
+
+        try {
+            authService.resetPassword(
+                    request.getToken(),
+                    request.getNewPassword(),
+                    request.getConfirmPassword()
+            );
+            redirectAttributes.addFlashAttribute("success",
+                    "Votre mot de passe a été réinitialisé avec succès. Veuillez vous connecter.");
+            return "redirect:/login";
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/reset-password?token=" + request.getToken();
+        }
+    }
+
+
 }

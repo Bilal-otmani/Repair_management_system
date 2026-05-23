@@ -1,6 +1,6 @@
-package ma.aabs.repair_management_system.authdash.service;
+package ma.aabs.repair_management_system.repairer.service.impl;
 
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

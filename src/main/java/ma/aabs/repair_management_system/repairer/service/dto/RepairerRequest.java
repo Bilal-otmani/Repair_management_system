@@ -1,9 +1,10 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.repairer.service.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -40,4 +41,6 @@ public class RepairerRequest {
 
     @NotEmpty(message = "Au moins un magasin est requis")
     private List<Long> storeIds;
+
+    private MultipartFile profileImageFile;
 }

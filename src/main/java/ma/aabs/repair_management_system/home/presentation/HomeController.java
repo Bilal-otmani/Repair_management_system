@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.home;
+package ma.aabs.repair_management_system.home.presentation;
 
 import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
@@ -22,11 +22,6 @@ public class HomeController {
             return "redirect:/tracking/" + code;
         }
         return "index";
-    }
-
-    @GetMapping("/dashboard")
-    public String dashboard() {
-        return "redirect:/dashboard/repairs";
     }
 
     @PostMapping("/tracking")

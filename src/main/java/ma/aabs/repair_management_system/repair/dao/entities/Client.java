@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.repair.dao.mockentities;
+package ma.aabs.repair_management_system.repair.dao.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

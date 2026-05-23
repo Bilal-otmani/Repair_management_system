@@ -17,4 +17,6 @@ public class ClientDTO {
     @NotBlank(message = "Phone number is required")
     private String phoneNumber;
     private String address;
+    private String profileImage;
+    private org.springframework.web.multipart.MultipartFile profileImageFile;
 }

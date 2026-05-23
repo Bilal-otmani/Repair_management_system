@@ -1,12 +1,12 @@
-package ma.aabs.repair_management_system.authdash.controller;
+package ma.aabs.repair_management_system.auth.presentation;
 
 import jakarta.validation.Valid;
-import ma.aabs.repair_management_system.authdash.dto.ChangePasswordRequest;
-import ma.aabs.repair_management_system.authdash.dto.UpdateProfileRequest;
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.service.AuthService;
+import ma.aabs.repair_management_system.auth.service.dto.ChangePasswordRequest;
+import ma.aabs.repair_management_system.auth.service.dto.UpdateProfileRequest;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

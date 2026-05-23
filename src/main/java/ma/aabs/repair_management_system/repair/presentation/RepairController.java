@@ -5,8 +5,10 @@ import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.repair.dao.repo.ClientRepo;
 import ma.aabs.repair_management_system.repair.service.dto.ClientDTO;
 import ma.aabs.repair_management_system.repair.service.dto.DeviceNoteDTO;
+import ma.aabs.repair_management_system.repair.service.dto.PaymentDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDeviceDTO;
+import ma.aabs.repair_management_system.repair.service.facade.PaymentService;
 import ma.aabs.repair_management_system.repair.service.facade.RepairService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,7 +30,10 @@ import java.util.Map;
 public class RepairController {
 
     private final RepairService repairService;
+    private final PaymentService paymentService;
     private final ClientRepo clientRepo;
+    private final ma.aabs.repair_management_system.owner.service.impl.StoreContextService storeContextService;
+    private final ma.aabs.repair_management_system.auth.service.impl.AuthService authService;
 
     @GetMapping
     public String list(
@@ -39,13 +44,14 @@ public class RepairController {
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
             Model model) {
 
-        Page<RepairDTO> repairsPage = repairService.search(query, status, storeId, repairerId, pageable);
+        Long effectiveStoreId = storeId != null ? storeId : storeContextService.getCurrentStoreId();
+        Page<RepairDTO> repairsPage = repairService.search(query, status, effectiveStoreId, repairerId, pageable);
         
         model.addAttribute("repairsPage", repairsPage);
         model.addAttribute("repairs", repairsPage.getContent());
         model.addAttribute("query", query);
         model.addAttribute("status", status);
-        model.addAttribute("storeId", storeId);
+        model.addAttribute("storeId", effectiveStoreId);
         model.addAttribute("repairerId", repairerId);
         model.addAttribute("stores", repairService.getAvailableStores());
         model.addAttribute("repairers", repairService.getAvailableRepairers());
@@ -64,6 +70,12 @@ public class RepairController {
         RepairDTO repair = new RepairDTO();
         repair.setRepairDevices(new ArrayList<>());
         repair.setNewClient(new ClientDTO());
+        repair.setStoreId(storeContextService.getCurrentStoreId());
+        
+        ma.aabs.repair_management_system.auth.dao.entities.User currentUser = authService.getCurrentUser();
+        if (currentUser instanceof ma.aabs.repair_management_system.repairer.dao.entities.Repairer) {
+            repair.setRepairerId(currentUser.getId());
+        }
         
         model.addAttribute("repair", repair);
         model.addAttribute("clients", clientRepo.findAll());
@@ -80,7 +92,12 @@ public class RepairController {
             model.addAttribute("repairers", repairService.getAvailableRepairers());
             return "dashboard/repairs/form";
         }
-        repairService.create(repair);
+        RepairDTO created = repairService.create(repair);
+        ra.addFlashAttribute("newTrackingCode", created.getTrackingCode());
+        if (created.getClient() != null) {
+            ra.addFlashAttribute("clientPhone", created.getClient().getPhoneNumber());
+            ra.addFlashAttribute("clientName", created.getClient().getName());
+        }
         ra.addFlashAttribute("flashMsg", "repair.flash.created");
         return "redirect:/dashboard/repairs";
     }
@@ -118,6 +135,54 @@ public class RepairController {
     public String workshop(@PathVariable String id, Model model) {
         model.addAttribute("repair", repairService.findById(id));
         return "dashboard/repairs/workshop";
+    }
+
+    @GetMapping("/payment/{id}")
+    public String paymentPage(@PathVariable String id, Model model) {
+        RepairDTO repair = repairService.findById(id);
+        java.util.List<PaymentDTO> payments = paymentService.getPaymentsForRepair(id);
+
+        double totalEstimated = repair.getTotalPrice();
+        double totalPaid = payments.stream().filter(p -> !p.isDiscount()).mapToDouble(PaymentDTO::getAmount).sum();
+        double totalDiscount = payments.stream().filter(PaymentDTO::isDiscount).mapToDouble(p -> -p.getAmount()).sum();
+        double balance = totalEstimated - totalDiscount - totalPaid;
+
+        model.addAttribute("repair", repair);
+        model.addAttribute("payments", payments);
+        model.addAttribute("totalEstimated", totalEstimated);
+        model.addAttribute("totalPaid", totalPaid);
+        model.addAttribute("totalDiscount", totalDiscount);
+        model.addAttribute("balance", balance);
+        return "dashboard/repairs/payment";
+    }
+
+    @PostMapping("/payment/{id}/add")
+    @ResponseBody
+    public ResponseEntity<PaymentDTO> addPayment(@PathVariable String id, @RequestBody Map<String, Object> payload) {
+        double amount = ((Number) payload.get("amount")).doubleValue();
+        String note = payload.get("note") != null ? payload.get("note").toString() : "";
+        boolean isDiscount = Boolean.TRUE.equals(payload.get("isDiscount"));
+        boolean isTip = Boolean.TRUE.equals(payload.get("isTip"));
+        
+        if (isDiscount) amount = -Math.abs(amount);
+        return ResponseEntity.ok(paymentService.addPayment(id, amount, note, isTip));
+    }
+
+    @PostMapping("/payment/{id}/remove/{paymentId}")
+    @ResponseBody
+    public ResponseEntity<?> removePayment(@PathVariable String id, @PathVariable String paymentId) {
+        paymentService.removePayment(paymentId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/payment/{id}/finalize")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> finalizePayment(@PathVariable String id) {
+        repairService.finalizePayment(id);
+        return ResponseEntity.ok(Map.of(
+                "pdfUrl", "/dashboard/factures/pdf/" + id,
+                "factureUrl", "/dashboard/factures/repair/" + id
+        ));
     }
 
     @PostMapping("/{repairId}/status")

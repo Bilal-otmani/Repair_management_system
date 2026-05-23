@@ -1,13 +1,13 @@
-package ma.aabs.repair_management_system.authdash.controller;
+package ma.aabs.repair_management_system.owner.presentation;
 
 import jakarta.validation.Valid;
-import ma.aabs.repair_management_system.authdash.dto.RepairerCreationResult;
-import ma.aabs.repair_management_system.authdash.dto.RepairerRequest;
-import ma.aabs.repair_management_system.authdash.dto.StoreRequest;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.Store;
-import ma.aabs.repair_management_system.authdash.service.OwnerService;
-import ma.aabs.repair_management_system.authdash.service.RepairerPasswordEmailService;
+import ma.aabs.repair_management_system.repairer.service.dto.RepairerCreationResult;
+import ma.aabs.repair_management_system.repairer.service.dto.RepairerRequest;
+import ma.aabs.repair_management_system.owner.service.dto.StoreRequest;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
+import ma.aabs.repair_management_system.owner.service.impl.OwnerService;
+import ma.aabs.repair_management_system.repairer.service.impl.RepairerPasswordEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,29 +29,35 @@ public class OwnerController {
     @Autowired
     private RepairerPasswordEmailService repairerPasswordEmailService;
 
+    // ─── Stores ──────────────────────────────────────────────────────────────
+
     @GetMapping("/stores")
     public String stores(Model model) {
         model.addAttribute("stores", ownerService.getStores());
+        return "dashboard/owner/stores";
+    }
+
+    @GetMapping("/stores/new")
+    public String newStore(Model model) {
         model.addAttribute("storeRequest", new StoreRequest());
-        return "owner/stores";
+        return "dashboard/owner/store-form";
     }
 
     @PostMapping("/stores")
     public String createStore(@Valid @ModelAttribute("storeRequest") StoreRequest request,
                               BindingResult result,
+                              Model model,
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Le nom du magasin est obligatoire");
-            return "redirect:/owner/stores";
+            return "dashboard/owner/store-form";
         }
-
         try {
             ownerService.createStore(request);
             redirectAttributes.addFlashAttribute("success", "Magasin ajouté avec succès");
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            model.addAttribute("error", e.getMessage());
+            return "dashboard/owner/store-form";
         }
-
         return "redirect:/owner/stores";
     }
 
@@ -68,26 +74,27 @@ public class OwnerController {
 
         model.addAttribute("store", store);
         model.addAttribute("storeRequest", request);
-        return "owner/store-form";
+        return "dashboard/owner/store-form";
     }
 
     @PostMapping("/stores/{id}/edit")
     public String updateStore(@PathVariable Long id,
                               @Valid @ModelAttribute("storeRequest") StoreRequest request,
                               BindingResult result,
+                              Model model,
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Le nom du magasin est obligatoire");
-            return "redirect:/owner/stores";
+            model.addAttribute("store", ownerService.getStore(id));
+            return "dashboard/owner/store-form";
         }
-
         try {
             ownerService.updateStore(id, request);
             redirectAttributes.addFlashAttribute("success", "Magasin modifié avec succès");
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            model.addAttribute("store", ownerService.getStore(id));
+            model.addAttribute("error", e.getMessage());
+            return "dashboard/owner/store-form";
         }
-
         return "redirect:/owner/stores";
     }
 
@@ -99,27 +106,33 @@ public class OwnerController {
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-
         return "redirect:/owner/stores";
     }
+
+    // ─── Repairers ────────────────────────────────────────────────────────────
 
     @GetMapping("/repairers")
     public String repairers(Model model) {
         model.addAttribute("repairers", ownerService.getRepairers());
+        return "dashboard/owner/repairers";
+    }
+
+    @GetMapping("/repairers/new")
+    public String newRepairer(Model model) {
         model.addAttribute("repairerRequest", new RepairerRequest());
         model.addAttribute("stores", ownerService.getStores());
-        return "owner/repairers";
+        return "dashboard/owner/repairer-form";
     }
 
     @PostMapping("/repairers")
     public String createRepairer(@Valid @ModelAttribute("repairerRequest") RepairerRequest request,
                                  BindingResult result,
+                                 Model model,
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Veuillez remplir les champs obligatoires");
-            return "redirect:/owner/repairers";
+            model.addAttribute("stores", ownerService.getStores());
+            return "dashboard/owner/repairer-form";
         }
-
         try {
             RepairerCreationResult resultCreation = ownerService.createRepairer(request);
             try {
@@ -134,9 +147,10 @@ public class OwnerController {
             }
             redirectAttributes.addFlashAttribute("generatedPassword", resultCreation.getGeneratedPassword());
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            model.addAttribute("stores", ownerService.getStores());
+            model.addAttribute("error", e.getMessage());
+            return "dashboard/owner/repairer-form";
         }
-
         return "redirect:/owner/repairers";
     }
 
@@ -164,26 +178,29 @@ public class OwnerController {
         model.addAttribute("repairer", repairer);
         model.addAttribute("repairerRequest", request);
         model.addAttribute("stores", ownerService.getStores());
-        return "owner/repairer-form";
+        return "dashboard/owner/repairer-form";
     }
 
     @PostMapping("/repairers/{id}/edit")
     public String updateRepairer(@PathVariable Long id,
                                  @Valid @ModelAttribute("repairerRequest") RepairerRequest request,
                                  BindingResult result,
+                                 Model model,
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", "Veuillez remplir les champs obligatoires");
-            return "redirect:/owner/repairers";
+            model.addAttribute("repairer", ownerService.getRepairer(id));
+            model.addAttribute("stores", ownerService.getStores());
+            return "dashboard/owner/repairer-form";
         }
-
         try {
             ownerService.updateRepairer(id, request);
             redirectAttributes.addFlashAttribute("success", "Réparateur modifié avec succès");
             return "redirect:/owner/repairers";
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/owner/repairers";
+            model.addAttribute("repairer", ownerService.getRepairer(id));
+            model.addAttribute("stores", ownerService.getStores());
+            model.addAttribute("error", e.getMessage());
+            return "dashboard/owner/repairer-form";
         }
     }
 
@@ -209,11 +226,15 @@ public class OwnerController {
         return "redirect:/owner/repairers";
     }
 
-    @GetMapping("/gains")
-    public String gains(Model model) {
-        model.addAttribute("totalGain", ownerService.getTotalGain());
-        model.addAttribute("storeGains", ownerService.getStoreGains());
-        model.addAttribute("repairerGains", ownerService.getRepairerGains());
-        return "owner/gains";
+    @PostMapping("/repairers/{id}/delete")
+    public String deleteRepairer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            ownerService.deleteRepairer(id);
+            redirectAttributes.addFlashAttribute("success", "Réparateur supprimé avec succès");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/owner/repairers";
     }
+
 }

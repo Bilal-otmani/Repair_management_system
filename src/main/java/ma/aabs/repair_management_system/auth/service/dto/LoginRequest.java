@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.auth.service.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

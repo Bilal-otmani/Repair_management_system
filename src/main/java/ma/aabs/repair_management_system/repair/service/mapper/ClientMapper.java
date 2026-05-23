@@ -1,6 +1,6 @@
 package ma.aabs.repair_management_system.repair.service.mapper;
 
-import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
+import ma.aabs.repair_management_system.repair.dao.entities.Client;
 import ma.aabs.repair_management_system.repair.service.dto.ClientDTO;
 import org.springframework.stereotype.Component;
 

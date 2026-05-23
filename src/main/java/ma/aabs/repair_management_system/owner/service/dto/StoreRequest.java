@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.owner.service.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

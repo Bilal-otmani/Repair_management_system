@@ -1,9 +1,9 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.repairer.service.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import ma.aabs.repair_management_system.authdash.entity.OperationStatus;
+import ma.aabs.repair_management_system.repairer.dao.entities.OperationStatus;
 
 import java.math.BigDecimal;
 

@@ -1,11 +1,11 @@
-package ma.aabs.repair_management_system.authdash.security;
+package ma.aabs.repair_management_system.auth.security;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.DefaultRedirectStrategy;
@@ -41,8 +41,12 @@ public class FirstLoginAuthenticationSuccessHandler implements AuthenticationSuc
             return;
         }
 
-        if (user.getRole() == UserRole.REPARATOR && user.isMustChangePassword()) {
-            redirectStrategy.sendRedirect(request, response, "/first-login/change-password");
+        if (user.getRole() == UserRole.REPARATOR) {
+            if (user.isMustChangePassword()) {
+                redirectStrategy.sendRedirect(request, response, "/first-login/change-password");
+            } else {
+                redirectStrategy.sendRedirect(request, response, "/dashboard/repairs");
+            }
             return;
         }
 

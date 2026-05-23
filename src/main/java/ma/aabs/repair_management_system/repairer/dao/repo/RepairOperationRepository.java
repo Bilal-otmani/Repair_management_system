@@ -1,9 +1,8 @@
-package ma.aabs.repair_management_system.authdash.repository;
+package ma.aabs.repair_management_system.repairer.dao.repo;
 
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.entity.RepairOperation;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.Store;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +16,8 @@ import java.util.Optional;
 public interface RepairOperationRepository extends JpaRepository<RepairOperation, Long> {
 
     List<RepairOperation> findByRepairerOrderByCreatedAtDesc(Repairer repairer);
+
+    List<RepairOperation> findByRepairerAndStoreIdOrderByCreatedAtDesc(Repairer repairer, Long storeId);
 
     Optional<RepairOperation> findByIdAndRepairer(Long id, Repairer repairer);
 

@@ -1,15 +1,21 @@
-package ma.aabs.repair_management_system.authdash.config;
+package ma.aabs.repair_management_system.auth.config;
 
-import ma.aabs.repair_management_system.authdash.entity.*;
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.auth.dao.entities.UserStatus;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component
+@Order(1)
 public class AuthDataInitializer implements CommandLineRunner {
 
     @Autowired
@@ -68,7 +74,7 @@ public class AuthDataInitializer implements CommandLineRunner {
         Repairer repairer = new Repairer();
         repairer.setUsername("reparator");
         repairer.setEmail("reparator@repair.com");
-        repairer.setPassword(passwordEncoder.encode("reparator123"));
+            repairer.setPassword(passwordEncoder.encode("reparator123"));
         repairer.setMustChangePassword(true);
         repairer.setFirstName("Marie");
         repairer.setLastName("Martin");

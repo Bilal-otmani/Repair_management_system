@@ -1,7 +1,7 @@
 package ma.aabs.repair_management_system.auth.exception;
 
-public class AccountDisabledException extends RuntimeException {
-    public AccountDisabledException(String message) {
+public class TokenExpiredException extends RuntimeException {
+    public TokenExpiredException(String message) {
         super(message);
     }
 }

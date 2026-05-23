@@ -1,8 +1,8 @@
-package ma.aabs.repair_management_system.authdash.repository;
+package ma.aabs.repair_management_system.auth.dao.repo;
 
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
-import ma.aabs.repair_management_system.authdash.entity.UserStatus;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.auth.dao.entities.UserStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

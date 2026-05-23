@@ -1,8 +1,8 @@
-package ma.aabs.repair_management_system.authdash.controller;
+package ma.aabs.repair_management_system.owner.presentation;
 
-import ma.aabs.repair_management_system.authdash.dto.AdminOwnerRequest;
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.service.AdminService;
+import ma.aabs.repair_management_system.owner.service.dto.AdminOwnerRequest;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.owner.service.impl.AdminService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-@Controller
+@Controller("ownerAdminController")
 @RequestMapping("/admin")
 public class AdminController {
 
@@ -26,7 +26,7 @@ public class AdminController {
     public String owners(Model model) {
         model.addAttribute("owners", adminService.getOwners());
         model.addAttribute("ownerRequest", new AdminOwnerRequest());
-        return "admin/owners";
+        return "dashboard/admin/owners";
     }
 
     @PostMapping("/owners")
@@ -59,7 +59,7 @@ public class AdminController {
 
         model.addAttribute("owner", owner);
         model.addAttribute("ownerRequest", request);
-        return "admin/owner-form";
+        return "dashboard/admin/owner-form";
     }
 
     @PostMapping("/owners/{id}/edit")

@@ -1,11 +1,12 @@
-package ma.aabs.repair_management_system.authdash.service;
+package ma.aabs.repair_management_system.owner.service.impl;
 
-import ma.aabs.repair_management_system.authdash.dto.AdminOwnerRequest;
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
-import ma.aabs.repair_management_system.authdash.entity.UserStatus;
-import ma.aabs.repair_management_system.authdash.repository.OwnerRepository;
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
+import ma.aabs.repair_management_system.auth.service.impl.FileStorageService;
+import ma.aabs.repair_management_system.owner.service.dto.AdminOwnerRequest;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.auth.dao.entities.UserStatus;
+import ma.aabs.repair_management_system.owner.dao.repo.OwnerRepository;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,19 +14,22 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 
-@Service
+@Service("ownerAdminService")
 public class AdminService {
 
     private final OwnerRepository ownerRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FileStorageService fileStorageService;
 
     public AdminService(OwnerRepository ownerRepository,
                         UserRepository userRepository,
-                        PasswordEncoder passwordEncoder) {
+                        PasswordEncoder passwordEncoder,
+                        FileStorageService fileStorageService) {
         this.ownerRepository = ownerRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.fileStorageService = fileStorageService;
     }
 
     public List<Owner> getOwners() {
@@ -51,6 +55,10 @@ public class AdminService {
         owner.setAccountNonExpired(true);
         owner.setAccountNonLocked(true);
         owner.setCredentialsNonExpired(true);
+        
+        if (request.getProfileImageFile() != null && !request.getProfileImageFile().isEmpty()) {
+            owner.setProfileImage(fileStorageService.storeProfileImage(request.getProfileImageFile()));
+        }
 
         return ownerRepository.save(owner);
     }
@@ -71,6 +79,10 @@ public class AdminService {
                 throw new RuntimeException("Le mot de passe doit contenir au moins 6 caractères");
             }
             owner.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+        
+        if (request.getProfileImageFile() != null && !request.getProfileImageFile().isEmpty()) {
+            owner.setProfileImage(fileStorageService.storeProfileImage(request.getProfileImageFile()));
         }
 
         return ownerRepository.save(owner);

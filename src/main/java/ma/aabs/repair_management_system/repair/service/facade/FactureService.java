@@ -7,5 +7,6 @@ import java.util.Optional;
 
 public interface FactureService {
     Facture createOrUpdateForRepair(Repair repair);
+    Facture createInvoice(Repair repair, double discount);
     Optional<Facture> findByRepairId(String repairId);
 }

@@ -2,18 +2,19 @@ package ma.aabs.repair_management_system.repair.service.impl;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.Store;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
-import ma.aabs.repair_management_system.authdash.repository.RepairerRepository;
-import ma.aabs.repair_management_system.authdash.repository.StoreRepository;
-import ma.aabs.repair_management_system.authdash.service.AuthService;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.owner.service.impl.StoreContextService;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.repairer.dao.repo.RepairerRepository;
+import ma.aabs.repair_management_system.owner.dao.repo.StoreRepository;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
 import ma.aabs.repair_management_system.repair.dao.entities.DeviceNote;
 import ma.aabs.repair_management_system.repair.dao.entities.Repair;
 import ma.aabs.repair_management_system.repair.dao.entities.RepairDevice;
-import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
+import ma.aabs.repair_management_system.repair.dao.entities.Client;
 import ma.aabs.repair_management_system.repair.dao.repo.ClientRepo;
 import ma.aabs.repair_management_system.repair.dao.repo.DeviceNoteRepo;
 import ma.aabs.repair_management_system.repair.dao.repo.RepairDeviceRepo;
@@ -23,6 +24,7 @@ import ma.aabs.repair_management_system.repair.dao.specs.RepairSpecs;
 import ma.aabs.repair_management_system.repair.service.dto.DeviceNoteDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
 import ma.aabs.repair_management_system.repair.service.facade.FactureService;
+import ma.aabs.repair_management_system.repair.service.facade.PaymentService;
 import ma.aabs.repair_management_system.repair.service.facade.RepairService;
 import ma.aabs.repair_management_system.repair.service.mapper.DeviceNoteMapper;
 import ma.aabs.repair_management_system.repair.service.mapper.RepairMapper;
@@ -40,6 +42,7 @@ public class RepairServiceImpl implements RepairService {
 
     private final RepairRepo repo;
     private final FactureService factureService;
+    private final PaymentService paymentService;
     private final ClientRepo clientRepo;
     private final StoreRepository storeRepository;
     private final RepairerRepository repairerRepository;
@@ -48,6 +51,8 @@ public class RepairServiceImpl implements RepairService {
     private final RepairMapper mapper;
     private final DeviceNoteMapper noteMapper;
     private final AuthService authService;
+    private final StoreContextService storeContextService;
+    private final ma.aabs.repair_management_system.auth.service.impl.FileStorageService fileStorageService;
 
     @Override
     @Transactional
@@ -63,6 +68,11 @@ public class RepairServiceImpl implements RepairService {
                     .phoneNumber(dto.getNewClient().getPhoneNumber())
                     .address(dto.getNewClient().getAddress())
                     .build();
+            
+            if (dto.getNewClient().getProfileImageFile() != null && !dto.getNewClient().getProfileImageFile().isEmpty()) {
+                newClient.setProfileImage(fileStorageService.storeProfileImage(dto.getNewClient().getProfileImageFile()));
+            }
+            
             repair.setClient(clientRepo.save(newClient));
         }
 
@@ -72,10 +82,6 @@ public class RepairServiceImpl implements RepairService {
         repair.getRepairDevices().forEach(e -> e.setRepair(repair));
         
         var savedRepair = repo.save(repair);
-        
-        // Generate Facture
-        factureService.createOrUpdateForRepair(savedRepair);
-        
         return mapper.toDTO(savedRepair);
     }
 
@@ -97,6 +103,11 @@ public class RepairServiceImpl implements RepairService {
                     .phoneNumber(dto.getNewClient().getPhoneNumber())
                     .address(dto.getNewClient().getAddress())
                     .build();
+            
+            if (dto.getNewClient().getProfileImageFile() != null && !dto.getNewClient().getProfileImageFile().isEmpty()) {
+                newClient.setProfileImage(fileStorageService.storeProfileImage(dto.getNewClient().getProfileImageFile()));
+            }
+            
             foundRepair.setClient(clientRepo.save(newClient));
         }
         
@@ -117,10 +128,6 @@ public class RepairServiceImpl implements RepairService {
         }
 
         var savedRepair = repo.save(foundRepair);
-
-        // Update Facture
-        factureService.createOrUpdateForRepair(savedRepair);
-        
         return mapper.toDTO(savedRepair);
     }
 
@@ -158,9 +165,10 @@ public class RepairServiceImpl implements RepairService {
 
     @Override
     public Page<RepairDTO> search(String query, Integer status, Long storeId, Long repairerId, Pageable pageable) {
+        Long effectiveStoreId = storeId != null ? storeId : storeContextService.getCurrentStoreId();
         Specification<Repair> spec = Specification.where(RepairSpecs.hasStatus(status))
                 .and(RepairSpecs.matchesQuery(query))
-                .and(RepairSpecs.hasStore(storeId))
+                .and(RepairSpecs.hasStore(effectiveStoreId))
                 .and(RepairSpecs.hasRepairer(repairerId))
                 .and(currentUserScope());
         return repo.findAll(spec, pageable).map(mapper::toDTO);
@@ -168,14 +176,7 @@ public class RepairServiceImpl implements RepairService {
 
     @Override
     public List<Store> getAvailableStores() {
-        User currentUser = authService.getCurrentUser();
-        if (currentUser instanceof Repairer repairer) {
-            return repairer.getStores();
-        }
-        if (currentUser instanceof Owner owner) {
-            return storeRepository.findByOwner(owner);
-        }
-        return storeRepository.findAll();
+        return storeContextService.getAvailableStores();
     }
 
     @Override
@@ -185,6 +186,15 @@ public class RepairServiceImpl implements RepairService {
             return List.of(repairer);
         }
         if (currentUser instanceof Owner owner) {
+            // Filter repairers by current store if applicable? 
+            // Or just return all repairers of the owner.
+            // Usually we want repairers assigned to the current store.
+            Long currentStoreId = storeContextService.getCurrentStoreId();
+            if (currentStoreId != null) {
+                return repairerRepository.findByOwner(owner).stream()
+                        .filter(r -> r.getStores().stream().anyMatch(s -> s.getId().equals(currentStoreId)))
+                        .toList();
+            }
             return repairerRepository.findByOwner(owner);
         }
         return repairerRepository.findAll();
@@ -221,6 +231,15 @@ public class RepairServiceImpl implements RepairService {
                 .content(content)
                 .build();
         return noteMapper.toDTO(noteRepo.save(note));
+    }
+
+    @Override
+    @Transactional
+    public void finalizePayment(String repairId) {
+        Repair repair = repo.findById(repairId)
+                .orElseThrow(() -> new ResourceNotFoundException("Repair not found"));
+        double totalDiscount = paymentService.getTotalDiscount(repairId);
+        factureService.createInvoice(repair, totalDiscount);
     }
 
     private void updateGlobalStatus(Repair repair) {

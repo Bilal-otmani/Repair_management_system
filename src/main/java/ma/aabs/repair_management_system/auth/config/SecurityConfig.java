@@ -1,9 +1,10 @@
-package ma.aabs.repair_management_system.authdash.config;
+package ma.aabs.repair_management_system.auth.config;
 
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
-import ma.aabs.repair_management_system.authdash.security.CustomUserDetailsService;
-import ma.aabs.repair_management_system.authdash.security.FirstLoginAuthenticationSuccessHandler;
-import ma.aabs.repair_management_system.authdash.security.ForcePasswordChangeFilter;
+import lombok.RequiredArgsConstructor;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
+import ma.aabs.repair_management_system.auth.security.CustomUserDetailsService;
+import ma.aabs.repair_management_system.auth.security.FirstLoginAuthenticationSuccessHandler;
+import ma.aabs.repair_management_system.auth.security.ForcePasswordChangeFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,23 +19,19 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
-    @Autowired
-    private CustomUserDetailsService userDetailsService;
-
-    @Autowired
-    private FirstLoginAuthenticationSuccessHandler firstLoginAuthenticationSuccessHandler;
-
-    @Autowired
-    private UserRepository userRepository;
+    private final CustomUserDetailsService userDetailsService;
+    private final FirstLoginAuthenticationSuccessHandler firstLoginAuthenticationSuccessHandler;
+    private final UserRepository userRepository;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        // Routes publiques (accessibles sans authentification)
                         .requestMatchers(
                                 "/",
                                 "/login",
@@ -53,7 +50,8 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/owner/**").hasRole("OWNER")
-                        .requestMatchers("/dashboard/**").hasAnyRole("OWNER","REPARATOR")
+                        .requestMatchers("/dashboard").hasRole("OWNER")
+                        .requestMatchers("/dashboard/repairs/**").hasAnyRole("OWNER", "REPARATOR")
                         .requestMatchers("/repairer/**").hasRole("REPARATOR")
                         .anyRequest().authenticated()
                 )
@@ -76,6 +74,7 @@ public class SecurityConfig {
 
         return http.build();
     }
+
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);

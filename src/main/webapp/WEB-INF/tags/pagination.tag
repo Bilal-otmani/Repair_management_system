@@ -1,5 +1,6 @@
 <%@tag description="Pagination Component" pageEncoding="utf-8"%>
 <%@taglib prefix="c" uri="jakarta.tags.core" %>
+<%@taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@attribute name="page" required="true" type="org.springframework.data.domain.Page" %>
 <%@attribute name="query" required="false" %>
 <%@attribute name="status" required="false" %>
@@ -11,7 +12,7 @@
 <c:if test="${page.totalPages > 1}">
     <div class="px-8 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
         <div class="text-xs font-bold text-slate-400 uppercase tracking-widest">
-            Showing ${page.number * page.size + 1} to ${page.number * page.size + page.numberOfElements} of ${page.totalElements} Results
+            ${page.number * page.size + 1} - ${page.number * page.size + page.numberOfElements} / ${page.totalElements}
         </div>
         <div class="flex items-center space-x-2">
             <c:if test="${page.hasPrevious()}">

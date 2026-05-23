@@ -1,6 +1,7 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.owner.service.dto;
 
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 public class AdminOwnerRequest {
@@ -30,4 +31,6 @@ public class AdminOwnerRequest {
     private String website;
 
     private String companyDescription;
+
+    private MultipartFile profileImageFile;
 }

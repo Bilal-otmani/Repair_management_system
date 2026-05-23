@@ -1,11 +1,9 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.auth.service.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-
-import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 
 @Data
@@ -31,4 +29,6 @@ public class UpdateProfileRequest {
     private Boolean available;
     private String skills;
     private String certification;
+
+    private MultipartFile profileImageFile;
 }

@@ -1,64 +1,93 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="layout" tagdir="/WEB-INF/tags" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<spring:message code="auth.login.title" var="pageTitle"/>
+<spring:message code="auth.login.space" var="loginSpace"/>
+<spring:message code="auth.login.welcome" var="welcome"/>
+<spring:message code="auth.login.subtitle" var="loginSubtitle"/>
+<spring:message code="auth.login.username.email" var="usernameEmailLabel"/>
+<spring:message code="auth.login.username.placeholder" var="usernamePlaceholder"/>
+<spring:message code="common.password" var="passwordLabel"/>
+<spring:message code="auth.login.forgot" var="forgotLink"/>
+<spring:message code="auth.login.submit" var="submitBtn"/>
 
-<layout:homeLayout title="Login">
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100">
-    <div class="bg-white/80 backdrop-blur-lg p-8 rounded-xl shadow-xl w-96">
-        <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Connexion</h2>
+<t:homeLayout title="${pageTitle}">
+    <div class="flex-grow flex items-center justify-center py-12 px-4">
+        <div class="w-full max-w-md">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-8 py-6 border-b border-slate-100">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-red-600 mb-2">${loginSpace}</p>
+                    <h1 class="text-2xl font-bold text-slate-900">${welcome}</h1>
+                    <p class="text-sm text-slate-500 mt-1">${loginSubtitle}</p>
+                </div>
+                <div class="p-8">
+                    <c:if test="${not empty error}">
+                        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-5 text-sm">
+                            ${error}
+                        </div>
+                    </c:if>
+                    <c:if test="${not empty success}">
+                        <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-5 text-sm">
+                            ${success}
+                        </div>
+                    </c:if>
 
-        <c:if test="${not empty error}">
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                    ${error}
+                    <form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="loginRequest">
+                        <div class="mb-5">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2" for="usernameOrEmail">
+                                ${usernameEmailLabel}
+                            </label>
+                            <form:input path="usernameOrEmail" id="usernameOrEmail"
+                                        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white"
+                                        required="required" placeholder="${usernamePlaceholder}"/>
+                            <form:errors path="usernameOrEmail" cssClass="text-red-500 text-xs mt-1 block"/>
+                        </div>
+
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider" for="password">
+                                    ${passwordLabel}
+                                </label>
+                                <a href="${pageContext.request.contextPath}/forgot-password"
+                                   class="text-xs text-red-600 hover:text-red-700 font-semibold">
+                                    ${forgotLink}
+                                </a>
+                            </div>
+                            <div class="relative">
+                                <form:password path="password" id="password"
+                                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent bg-white pr-12"
+                                               required="required" placeholder="••••••••"/>
+                                <button type="button" onclick="togglePwd('password', this)"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <form:errors path="password" cssClass="text-red-500 text-xs mt-1 block"/>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl transition-colors text-sm">
+                            ${submitBtn}
+                        </button>
+                    </form:form>
+                </div>
             </div>
-        </c:if>
-
-        <c:if test="${not empty success}">
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                    ${success}
-            </div>
-        </c:if>
-
-        <%--@elvariable id="loginRequest" type="ma.aabs.repair_management_system.dto.LoginRequest"--%>
-        <form:form action="${pageContext.request.contextPath}/login" method="post" modelAttribute="loginRequest">
-            <div class="mb-4">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="usernameOrEmail">
-                    Nom d'utilisateur ou Email
-                </label>
-                <form:input path="usernameOrEmail" id="usernameOrEmail"
-                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                            required="required"/>
-                <form:errors path="usernameOrEmail" cssClass="text-red-500 text-xs mt-1"/>
-            </div>
-
-            <div class="mb-6">
-                <label class="block text-gray-700 text-sm font-bold mb-2" for="password">
-                    Mot de passe
-                </label>
-                <form:password path="password" id="password"
-                               class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                               required="required"/>
-                <form:errors path="password" cssClass="text-red-500 text-xs mt-1"/>
-            </div>
-
-            <div class="flex items-center justify-between">
-                <button type="submit"
-                        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full">
-                    Se connecter
-                </button>
-            </div>
-            <div class="mt-4 text-center">
-                <a href="${pageContext.request.contextPath}/forgot-password" class="text-blue-500 hover:text-blue-700 text-sm">
-                    Mot de passe oublié ?
-                </a>
-            </div>
-        </form:form>
-
-<%--        <div class="mt-4 text-center">
-            <p class="text-gray-600">Pas encore de compte ?
-                <a href="${pageContext.request.contextPath}/register" class="text-blue-500 hover:text-blue-700">S'inscrire</a>
-            </p>
-        </div>--%>
+        </div>
     </div>
-</div>
-</layout:homeLayout>
+
+    <script>
+        const EYE_OPEN = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+        const EYE_OFF  = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>';
+        function togglePwd(id, btn) {
+            const input = document.getElementById(id);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden ? EYE_OFF : EYE_OPEN;
+        }
+    </script>
+</t:homeLayout>

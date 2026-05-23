@@ -69,19 +69,11 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21h18M5 21V7l8-4 8 4v14M9 21v-6h6v6"></path>
                             </svg>
                             Magasins
-                        </a>
-                    </li>
-                    <li>
-                        <a href="${pageContext.request.contextPath}/owner/gains"
-                           class="sidebar-link block py-2 px-4 rounded ${activePage eq 'gains' ? 'bg-gray-800' : 'hover:bg-gray-800'}">
-                            <svg class="inline-block w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v-1m9-4a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Gains
-                        </a>
-                    </li>
-                </sec:authorize>
-                <sec:authorize access="hasRole('REPARATOR')">
+                            </a>
+                            </li>
+                            </sec:authorize>
+                            <sec:authorize access="hasRole('REPARATOR')">
+
                     <li>
                         <a href="${pageContext.request.contextPath}/repairer/operations"
                            class="sidebar-link block py-2 px-4 rounded ${activePage eq 'operations' ? 'bg-gray-800' : 'hover:bg-gray-800'}">

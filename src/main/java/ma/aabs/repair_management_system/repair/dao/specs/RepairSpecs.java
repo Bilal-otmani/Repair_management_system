@@ -2,10 +2,10 @@ package ma.aabs.repair_management_system.repair.dao.specs;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
 import ma.aabs.repair_management_system.repair.dao.entities.Repair;
-import ma.aabs.repair_management_system.repair.dao.mockentities.Client;
+import ma.aabs.repair_management_system.repair.dao.entities.Client;
 import org.springframework.data.jpa.domain.Specification;
 
 public class RepairSpecs {

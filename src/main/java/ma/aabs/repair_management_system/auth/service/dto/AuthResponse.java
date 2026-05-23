@@ -1,8 +1,8 @@
-package ma.aabs.repair_management_system.authdash.dto;
+package ma.aabs.repair_management_system.auth.service.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
 
 @Data
 @AllArgsConstructor

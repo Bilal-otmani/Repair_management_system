@@ -1,10 +1,13 @@
-package ma.aabs.repair_management_system.authdash.entity;
+package ma.aabs.repair_management_system.repairer.dao.entities;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

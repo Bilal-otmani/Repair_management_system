@@ -2,12 +2,15 @@ package ma.aabs.repair_management_system.repair.exception;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.Map;
 
 @ControllerAdvice
 @Slf4j
@@ -38,6 +41,13 @@ public class GlobalExceptionHandler {
         ModelAndView mav = new ModelAndView("errors/400");
         mav.addObject("message", ex.getMessage());
         return mav;
+    }
+
+    @ExceptionHandler(PaymentValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<Map<String, String>> handlePaymentValidation(PaymentValidationException ex) {
+        log.error("Payment validation error: {}", ex.getMessage());
+        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     }
 
     @ExceptionHandler(PdfGenerationException.class)

@@ -1,10 +1,10 @@
-package ma.aabs.repair_management_system.authdash.controller;
+package ma.aabs.repair_management_system.auth.presentation;
 
 import jakarta.validation.Valid;
-import ma.aabs.repair_management_system.authdash.dto.ChangePasswordRequest;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.entity.UserRole;
-import ma.aabs.repair_management_system.authdash.service.AuthService;
+import ma.aabs.repair_management_system.auth.service.dto.ChangePasswordRequest;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;

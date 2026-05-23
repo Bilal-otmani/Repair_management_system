@@ -1,17 +1,19 @@
-package ma.aabs.repair_management_system.authdash.service;
+package ma.aabs.repair_management_system.owner.service.impl;
 
-import ma.aabs.repair_management_system.authdash.dto.RepairerCreationResult;
-import ma.aabs.repair_management_system.authdash.dto.RepairerRequest;
-import ma.aabs.repair_management_system.authdash.dto.StoreRequest;
-import ma.aabs.repair_management_system.authdash.entity.Owner;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.Store;
-import ma.aabs.repair_management_system.authdash.entity.User;
-import ma.aabs.repair_management_system.authdash.entity.UserStatus;
-import ma.aabs.repair_management_system.authdash.repository.RepairOperationRepository;
-import ma.aabs.repair_management_system.authdash.repository.RepairerRepository;
-import ma.aabs.repair_management_system.authdash.repository.StoreRepository;
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
+import ma.aabs.repair_management_system.auth.service.impl.FileStorageService;
+import ma.aabs.repair_management_system.repairer.service.dto.RepairerCreationResult;
+import ma.aabs.repair_management_system.repairer.service.dto.RepairerRequest;
+import ma.aabs.repair_management_system.owner.service.dto.StoreRequest;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserStatus;
+import ma.aabs.repair_management_system.repairer.dao.repo.RepairOperationRepository;
+import ma.aabs.repair_management_system.repairer.dao.repo.RepairerRepository;
+import ma.aabs.repair_management_system.owner.dao.repo.StoreRepository;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -47,6 +49,9 @@ public class OwnerService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private FileStorageService fileStorageService;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -134,6 +139,10 @@ public class OwnerService {
         repairer.setHourlyRate(request.getHourlyRate());
         repairer.setSkills(request.getSkills());
         repairer.setCertification(request.getCertification());
+        
+        if (request.getProfileImageFile() != null && !request.getProfileImageFile().isEmpty()) {
+            repairer.setProfileImage(fileStorageService.storeProfileImage(request.getProfileImageFile()));
+        }
 
         return new RepairerCreationResult(repairerRepository.save(repairer), generatedPassword);
     }
@@ -159,6 +168,11 @@ public class OwnerService {
         repairer.getStores().clear();
         repairer.getStores().addAll(stores);
         fillRepairer(repairer, request);
+        
+        if (request.getProfileImageFile() != null && !request.getProfileImageFile().isEmpty()) {
+            repairer.setProfileImage(fileStorageService.storeProfileImage(request.getProfileImageFile()));
+        }
+        
         return repairerRepository.save(repairer);
     }
 
@@ -178,6 +192,15 @@ public class OwnerService {
         repairer.setEnabled(true);
         repairer.setAccountNonLocked(true);
         repairerRepository.save(repairer);
+    }
+
+    @Transactional
+    public void deleteRepairer(Long id) {
+        Repairer repairer = getRepairer(id);
+        if (repairer.getStores() != null) {
+            repairer.getStores().clear();
+        }
+        repairerRepository.delete(repairer);
     }
 
     public BigDecimal getTotalGain() {

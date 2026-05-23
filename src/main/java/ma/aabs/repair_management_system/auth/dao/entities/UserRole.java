@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.authdash.entity;
+package ma.aabs.repair_management_system.auth.dao.entities;
 
 public enum UserRole {
     ADMIN,

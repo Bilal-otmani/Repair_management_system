@@ -2,8 +2,8 @@ package ma.aabs.repair_management_system.repair.service.facade;
 
 import ma.aabs.repair_management_system.repair.service.dto.DeviceNoteDTO;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
-import ma.aabs.repair_management_system.authdash.entity.Repairer;
-import ma.aabs.repair_management_system.authdash.entity.Store;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.owner.dao.entities.Store;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -23,4 +23,5 @@ public interface RepairService {
     void updateDeviceStatus(String deviceId, int status);
     void updateRepairStatus(String repairId, int status);
     DeviceNoteDTO addDeviceNote(String deviceId, String content);
+    void finalizePayment(String repairId);
 }

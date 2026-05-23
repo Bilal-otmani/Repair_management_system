@@ -1,11 +1,27 @@
-package ma.aabs.repair_management_system.authdash.service;
+package ma.aabs.repair_management_system.auth.service.impl;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import ma.aabs.repair_management_system.authdash.dto.*;
-import ma.aabs.repair_management_system.authdash.entity.*;
-import ma.aabs.repair_management_system.authdash.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import ma.aabs.repair_management_system.auth.exception.AccountDisabledException;
+import ma.aabs.repair_management_system.auth.exception.InvalidCredentialsException;
+import ma.aabs.repair_management_system.auth.exception.TokenExpiredException;
+import ma.aabs.repair_management_system.auth.exception.UserNotFoundException;
+import ma.aabs.repair_management_system.auth.service.dto.LoginRequest;
+import ma.aabs.repair_management_system.auth.service.dto.RegisterRequest;
+import ma.aabs.repair_management_system.auth.service.dto.UpdateProfileRequest;
+import ma.aabs.repair_management_system.auth.service.dto.ChangePasswordRequest;
+import ma.aabs.repair_management_system.auth.dao.entities.User;
+import ma.aabs.repair_management_system.auth.dao.entities.UserStatus;
+import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
+import ma.aabs.repair_management_system.owner.dao.entities.Owner;
+import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
+import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,108 +32,51 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 @Service
+@RequiredArgsConstructor
 public class AuthService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final FileStorageService fileStorageService;
+    private final JavaMailSender mailSender;
+    @Value("${app.base.url}")
+    private String baseUrl;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private static final int TOKEN_EXPIRY_MINUTES = 30;
+    private static final int TOKEN_LENGTH = 32;
 
     public User getUserByUsername(String username) {
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+                .orElseThrow(() -> new UserNotFoundException("Utilisateur non trouvé"));
     }
     public User authenticateUserSession(LoginRequest loginRequest) {
         String usernameOrEmail = loginRequest.getUsernameOrEmail();
 
         User user = userRepository.findByUsername(usernameOrEmail)
                 .orElseGet(() -> userRepository.findByEmail(usernameOrEmail)
-                        .orElseThrow(() -> new RuntimeException("User not found")));
+                        .orElseThrow(() -> new UserNotFoundException("User not found")));
 
         if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+            throw new InvalidCredentialsException("Invalid password");
         }
 
         if (!user.isEnabled()) {
-            throw new RuntimeException("Account is disabled");
+            throw new AccountDisabledException("Account is disabled");
         }
 
         userRepository.updateLastLogin(user.getId(), LocalDateTime.now());
         return user;
     }
 
-    @Transactional
-    public User registerUser(RegisterRequest registerRequest) {
-        if (userRepository.existsByUsername(registerRequest.getUsername())) {
-            throw new RuntimeException("Username is already taken!");
-        }
-
-        if (userRepository.existsByEmail(registerRequest.getEmail())) {
-            throw new RuntimeException("Email is already in use!");
-        }
-
-        User user = new User();
-        user.setUsername(registerRequest.getUsername());
-        user.setEmail(registerRequest.getEmail());
-        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-        user.setFirstName(registerRequest.getFirstName());
-        user.setLastName(registerRequest.getLastName());
-        user.setPhoneNumber(registerRequest.getPhoneNumber());
-        user.setAddress(registerRequest.getAddress());
-        user.setStatus(UserStatus.ACTIVE);
-
-        return userRepository.save(user);
-    }
-
-
-    @Transactional
-    public User registerOwner(RegisterRequest registerRequest) {
-        // Vérifier si le nom d'utilisateur existe déjà
-        if (userRepository.existsByUsername(registerRequest.getUsername())) {
-            throw new RuntimeException("Ce nom d'utilisateur est déjà pris!");
-        }
-
-        // Vérifier si l'email existe déjà
-        if (userRepository.existsByEmail(registerRequest.getEmail())) {
-            throw new RuntimeException("Cet email est déjà utilisé!");
-        }
-
-        // Créer un nouvel OWNER
-        Owner owner = new Owner();
-        owner.setUsername(registerRequest.getUsername());
-        owner.setEmail(registerRequest.getEmail());
-        if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
-            throw new RuntimeException("Le mot de passe et la confirmation ne correspondent pas !");
-        }
-
-        owner.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-        owner.setFirstName(registerRequest.getFirstName());
-        owner.setLastName(registerRequest.getLastName());
-        owner.setPhoneNumber(registerRequest.getPhoneNumber());
-        owner.setAddress(registerRequest.getAddress());
-        owner.setRole(UserRole.OWNER);
-        owner.setStatus(UserStatus.ACTIVE);
-        owner.setEnabled(true);
-
-        // Renseigner les champs spécifiques du propriétaire
-        owner.setCompanyName(registerRequest.getCompanyName());
-        owner.setTaxNumber(registerRequest.getTaxNumber());
-        owner.setBusinessLicense(registerRequest.getBusinessLicense());
-        owner.setWebsite(registerRequest.getWebsite());
-        owner.setCompanyDescription(registerRequest.getCompanyDescription());
-
-        return userRepository.save(owner);
-    }
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new RuntimeException("No authenticated user found");
+            throw new UserNotFoundException("No authenticated user found");
         }
 
         String username = authentication.getName();
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 
     // Overloaded method for session-based approach
@@ -140,6 +99,10 @@ public class AuthService {
 
         if (request.getAddress() != null) {
             currentUser.setAddress(request.getAddress());
+        }
+        
+        if (request.getProfileImageFile() != null && !request.getProfileImageFile().isEmpty()) {
+            currentUser.setProfileImage(fileStorageService.storeProfileImage(request.getProfileImageFile()));
         }
 
         // Mettre à jour les champs spécifiques selon le type d'utilisateur
@@ -197,18 +160,18 @@ public class AuthService {
     @Transactional
     public void changePassword(ChangePasswordRequest passwordRequest, Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (!passwordEncoder.matches(passwordRequest.getCurrentPassword(), user.getPassword())) {
-            throw new RuntimeException("Current password is incorrect!");
+            throw new InvalidCredentialsException("Current password is incorrect!");
         }
 
         if (!passwordRequest.getNewPassword().equals(passwordRequest.getConfirmPassword())) {
-            throw new RuntimeException("New password and confirm password do not match!");
+            throw new InvalidCredentialsException("New password and confirm password do not match!");
         }
 
         if (passwordEncoder.matches(passwordRequest.getNewPassword(), user.getPassword())) {
-            throw new RuntimeException("Le nouveau mot de passe doit être différent du mot de passe actuel");
+            throw new InvalidCredentialsException("Le nouveau mot de passe doit être différent du mot de passe actuel");
         }
 
         user.setPassword(passwordEncoder.encode(passwordRequest.getNewPassword()));
@@ -221,6 +184,78 @@ public class AuthService {
         if (auth != null) {
             new SecurityContextLogoutHandler().logout(request, response, auth);
         }
+    }
+
+    @Transactional
+    public void sendResetToken(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("Aucun compte trouvé avec cet email"));
+
+        // Générer un token unique
+        String token = generateToken();
+
+        // Enregistrer le token dans la base de données
+        user.setResetPasswordToken(token);
+        user.setResetPasswordTokenExpiryDate(LocalDateTime.now().plusMinutes(TOKEN_EXPIRY_MINUTES));
+        userRepository.save(user);
+
+        // Envoyer l'email
+        sendResetEmail(user.getEmail(), token);
+    }
+
+    private String generateToken() {
+        return RandomStringUtils.randomAlphanumeric(TOKEN_LENGTH);
+    }
+
+    private void sendResetEmail(String email, String token) {
+        String resetUrl = baseUrl + "/reset-password?token=" + token;
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(email);
+        message.setSubject("Réinitialisation de votre mot de passe - Repair Management System");
+        message.setText(
+                "Bonjour,\n\n" +
+                        "Vous avez demandé la réinitialisation de votre mot de passe.\n\n" +
+                        "Cliquez sur le lien ci-dessous pour réinitialiser votre mot de passe :\n" +
+                        resetUrl + "\n\n" +
+                        "Ce lien est valable pendant " + TOKEN_EXPIRY_MINUTES + " minutes.\n\n" +
+                        "Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.\n\n" +
+                        "Cordialement,\n" +
+                        "L'équipe Repair Management System"
+        );
+
+        mailSender.send(message);
+    }
+
+    @Transactional
+    public void resetPassword(String token, String newPassword, String confirmPassword) {
+        // Vérifier que les mots de passe correspondent
+        if (!newPassword.equals(confirmPassword)) {
+            throw new InvalidCredentialsException("Les mots de passe ne correspondent pas");
+        }
+
+        // Trouver l'utilisateur par token
+        User user = userRepository.findByResetPasswordToken(token)
+                .orElseThrow(() -> new RuntimeException("Token invalide"));
+
+        // Vérifier si le token est expiré
+        if (user.getResetPasswordTokenExpiryDate() == null ||
+                user.getResetPasswordTokenExpiryDate().isBefore(LocalDateTime.now())) {
+            throw new TokenExpiredException("Le token a expiré");
+        }
+
+        // Mettre à jour le mot de passe
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setResetPasswordToken(null);
+        user.setResetPasswordTokenExpiryDate(null);
+        userRepository.save(user);
+    }
+
+    public boolean isValidToken(String token) {
+        return userRepository.findByResetPasswordToken(token)
+                .map(user -> user.getResetPasswordTokenExpiryDate() != null &&
+                        user.getResetPasswordTokenExpiryDate().isAfter(LocalDateTime.now()))
+                .orElse(false);
     }
 
 }

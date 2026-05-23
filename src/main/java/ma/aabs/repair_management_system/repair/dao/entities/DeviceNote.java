@@ -16,8 +16,7 @@ public class DeviceNote {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "repair_device_id")
+    @ManyToOne
     private RepairDevice repairDevice;
 
     @Column(columnDefinition = "TEXT")
