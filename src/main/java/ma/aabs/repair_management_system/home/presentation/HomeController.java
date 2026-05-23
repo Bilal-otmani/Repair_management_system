@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.repair.presentation;
+package ma.aabs.repair_management_system.home;
 
 import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.repair.service.dto.RepairDTO;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
-public class RootController {
+public class HomeController {
 
     private final RepairService repairService;
 
