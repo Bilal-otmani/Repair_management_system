@@ -1,11 +1,10 @@
-package ma.aabs.repair_management_system.auth.config;
+package ma.aabs.repair_management_system.common.config;
 
 import lombok.RequiredArgsConstructor;
 import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
 import ma.aabs.repair_management_system.auth.security.CustomUserDetailsService;
 import ma.aabs.repair_management_system.auth.security.FirstLoginAuthenticationSuccessHandler;
 import ma.aabs.repair_management_system.auth.security.ForcePasswordChangeFilter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;

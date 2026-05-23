@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.owner.config;
+package ma.aabs.repair_management_system.common.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -10,21 +10,25 @@ import org.springframework.web.servlet.ModelAndView;
 
 @Component
 @RequiredArgsConstructor
+@lombok.extern.slf4j.Slf4j
 public class StoreContextInterceptor implements HandlerInterceptor {
 
     private final StoreContextService storeContextService;
     private final ma.aabs.repair_management_system.auth.service.impl.AuthService authService;
+    private final ma.aabs.repair_management_system.admin.service.impl.SettingsService settingsService;
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) {
         if (modelAndView != null && !modelAndView.getViewName().startsWith("redirect:")) {
             try {
-                modelAndView.addObject("currentUser", authService.getCurrentUser());
+                ma.aabs.repair_management_system.auth.dao.entities.User currentUser = authService.getCurrentUser();
+                modelAndView.addObject("currentUser", currentUser);
             } catch (Exception e) {
-                // No user authenticated
+                log.debug("StoreContextInterceptor: User context not available for {}", request.getRequestURI());
             }
             modelAndView.addObject("currentStore", storeContextService.getCurrentStore().orElse(null));
             modelAndView.addObject("availableStores", storeContextService.getAvailableStores());
+            modelAndView.addObject("appSettings", settingsService.getSettings());
         }
     }
 }

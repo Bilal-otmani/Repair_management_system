@@ -1,7 +1,6 @@
-package ma.aabs.repair_management_system.repair.config;
+package ma.aabs.repair_management_system.common.config;
 
 import lombok.RequiredArgsConstructor;
-import ma.aabs.repair_management_system.owner.config.StoreContextInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -16,7 +15,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(storeContextInterceptor)
-                .addPathPatterns("/dashboard/**", "/owner/**", "/repairer/**", "/profile/**");
+                .addPathPatterns("/dashboard/**", "/owner/**", "/repairer/**", "/profile/**", "/profile", "/admin/**", "/admin");
     }
 
     @Override

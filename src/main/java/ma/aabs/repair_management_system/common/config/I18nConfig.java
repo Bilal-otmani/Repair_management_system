@@ -1,4 +1,4 @@
-package ma.aabs.repair_management_system.repair.config;
+package ma.aabs.repair_management_system.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

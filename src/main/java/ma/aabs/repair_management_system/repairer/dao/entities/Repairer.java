@@ -8,6 +8,7 @@ import ma.aabs.repair_management_system.auth.dao.entities.User;
 import ma.aabs.repair_management_system.auth.dao.entities.UserRole;
 import ma.aabs.repair_management_system.owner.dao.entities.Owner;
 import ma.aabs.repair_management_system.owner.dao.entities.Store;
+import ma.aabs.repair_management_system.repair.dao.entities.Repair;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -48,7 +49,7 @@ public class Repairer extends User {
     private Owner owner;
 
     @OneToMany(mappedBy = "repairer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<RepairOperation> operations = new ArrayList<>();
+    private List<Repair> repairs = new ArrayList<>();
 
     // Constructeur par défaut avec rôle REPARATOR
     public Repairer() {

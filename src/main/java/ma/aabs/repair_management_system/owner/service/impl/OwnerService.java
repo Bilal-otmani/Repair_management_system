@@ -10,7 +10,6 @@ import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
 import ma.aabs.repair_management_system.owner.dao.entities.Store;
 import ma.aabs.repair_management_system.auth.dao.entities.User;
 import ma.aabs.repair_management_system.auth.dao.entities.UserStatus;
-import ma.aabs.repair_management_system.repairer.dao.repo.RepairOperationRepository;
 import ma.aabs.repair_management_system.repairer.dao.repo.RepairerRepository;
 import ma.aabs.repair_management_system.owner.dao.repo.StoreRepository;
 import ma.aabs.repair_management_system.auth.dao.repo.UserRepository;
@@ -40,9 +39,6 @@ public class OwnerService {
 
     @Autowired
     private RepairerRepository repairerRepository;
-
-    @Autowired
-    private RepairOperationRepository operationRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -201,26 +197,6 @@ public class OwnerService {
             repairer.getStores().clear();
         }
         repairerRepository.delete(repairer);
-    }
-
-    public BigDecimal getTotalGain() {
-        return operationRepository.sumGainByOwner(getCurrentOwner());
-    }
-
-    public Map<Store, BigDecimal> getStoreGains() {
-        Map<Store, BigDecimal> gains = new LinkedHashMap<>();
-        for (Store store : getStores()) {
-            gains.put(store, operationRepository.sumGainByStore(store));
-        }
-        return gains;
-    }
-
-    public Map<Repairer, BigDecimal> getRepairerGains() {
-        Map<Repairer, BigDecimal> gains = new LinkedHashMap<>();
-        for (Repairer repairer : getRepairers()) {
-            gains.put(repairer, operationRepository.sumGainByRepairer(repairer));
-        }
-        return gains;
     }
 
     private void fillStore(Store store, StoreRequest request) {

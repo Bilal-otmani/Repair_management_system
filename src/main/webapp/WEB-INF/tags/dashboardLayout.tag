@@ -79,8 +79,18 @@
     <!-- Sidebar -->
     <aside class="w-64 bg-white flex flex-col flex-shrink-0 border-e border-slate-200">
         <div class="p-8 border-b border-slate-100 flex flex-col items-center">
-            <img src="${pageContext.request.contextPath}/images/logo.png" alt="REPMAN" class="w-24 mb-4">
-            <span class="text-slate-900 font-extrabold tracking-tight text-lg uppercase">REP<span class="text-red-600">MAN</span></span>
+            <c:choose>
+                <c:when test="${not empty appSettings.appLogo and appSettings.appLogo != 'logo.png'}">
+                    <img src="${pageContext.request.contextPath}/uploads/profiles/${appSettings.appLogo}" alt="${appSettings.appTitle}" class="w-24 mb-4">
+                </c:when>
+                <c:otherwise>
+                    <img src="${pageContext.request.contextPath}/images/logo.png" alt="REPMAN" class="w-24 mb-4">
+                </c:otherwise>
+            </c:choose>
+            <span class="text-slate-900 font-extrabold tracking-tight text-lg uppercase">
+                <c:set var="appTitle" value="${not empty appSettings.appTitle ? appSettings.appTitle : 'REPMAN'}" />
+                ${fn:substring(appTitle, 0, 3)}<span class="text-red-600">${fn:substring(appTitle, 3, fn:length(appTitle))}</span>
+            </span>
         </div>
 
         <nav class="flex-grow py-6">
@@ -91,7 +101,7 @@
                 </a>
             </sec:authorize>
             <sec:authorize access="hasRole('ADMIN')">
-                <a href="${pageContext.request.contextPath}/admin/owners" class="${activePage == 'adminOwners' ? 'sidebar-active flex items-center px-8 py-3 text-sm font-bold' : 'flex items-center px-8 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors'}">
+                <a href="${pageContext.request.contextPath}/admin/dashboard" class="${activePage == 'adminOwners' ? 'sidebar-active flex items-center px-8 py-3 text-sm font-bold' : 'flex items-center px-8 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors'}">
                     <svg class="w-5 h-5 me-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                     <spring:message code="nav.owners" />
                 </a>
@@ -191,7 +201,14 @@
                             </c:when>
                             <c:otherwise>
                                 <div class="w-full h-full bg-slate-900 flex items-center justify-center text-white text-xs font-bold uppercase">
-                                    <sec:authentication property="name" var="username"/>${currentUser.firstName.substring(0,1)} ${currentUser.lastName.substring(0,1)}
+                                    <c:choose>
+                                        <c:when test="${not empty currentUser and not empty currentUser.firstName}">
+                                            ${fn:substring(currentUser.firstName, 0, 1)}${fn:substring(currentUser.lastName, 0, 1)}
+                                        </c:when>
+                                        <c:otherwise>
+                                            <sec:authentication property="name" />
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
                             </c:otherwise>
                         </c:choose>

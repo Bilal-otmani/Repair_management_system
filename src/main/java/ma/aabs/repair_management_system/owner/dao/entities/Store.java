@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import ma.aabs.repair_management_system.repair.dao.entities.Repair;
 import ma.aabs.repair_management_system.repairer.dao.entities.Repairer;
 
 import java.time.LocalDateTime;
@@ -47,7 +48,7 @@ public class Store {
     private Integer maxRepairers; // Maximum number of repairers allowed for this store
 
     @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<RepairOperation> operations = new ArrayList<>();
+    private List<Repair> repairs = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
