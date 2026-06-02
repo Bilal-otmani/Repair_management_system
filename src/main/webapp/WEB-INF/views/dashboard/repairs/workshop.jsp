@@ -204,7 +204,6 @@
         </div>
 
         <script>
-            /* ── i18n strings ── */
             const _msgUpdated       = "${msgUpdated}";
             const _msgSyncFailed    = "${msgSyncFailed}";
             const _msgRepairUpdated = "${msgRepairUpdated}";
@@ -213,7 +212,6 @@
             const _noteFailed       = "${noteFailed}";
             const _ctxPath          = "${pageContext.request.contextPath}";
 
-            /* ── Global status dropdown ── */
             const STATUS_CONFIG = {
                 0: { label: '${statusPending}',   dot: 'bg-red-500',     btn: 'text-red-600 bg-red-50 border-red-200' },
                 1: { label: '${statusCompleted}', dot: 'bg-emerald-500', btn: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
@@ -307,7 +305,6 @@
                 closeWhatsAppModal();
             }
 
-            /* ── Notes panel ── */
             function toggleNotes(btn) {
                 const body    = btn.nextElementSibling;
                 const chevron = btn.querySelector('.notes-chevron');

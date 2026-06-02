@@ -25,7 +25,6 @@ public class StoreContextService {
     public Long getCurrentStoreId() {
         Long storeId = (Long) session.getAttribute(CURRENT_STORE_ID);
         if (storeId == null) {
-            // Default to first available store if none selected
             List<Store> stores = getAvailableStores();
             if (!stores.isEmpty()) {
                 storeId = stores.get(0).getId();

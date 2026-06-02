@@ -3,6 +3,8 @@ package ma.aabs.repair_management_system.common.config;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import ma.aabs.repair_management_system.admin.service.impl.SettingsService;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
 import ma.aabs.repair_management_system.owner.service.impl.StoreContextService;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -14,8 +16,8 @@ import org.springframework.web.servlet.ModelAndView;
 public class StoreContextInterceptor implements HandlerInterceptor {
 
     private final StoreContextService storeContextService;
-    private final ma.aabs.repair_management_system.auth.service.impl.AuthService authService;
-    private final ma.aabs.repair_management_system.admin.service.impl.SettingsService settingsService;
+    private final AuthService authService;
+    private final SettingsService settingsService;
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) {

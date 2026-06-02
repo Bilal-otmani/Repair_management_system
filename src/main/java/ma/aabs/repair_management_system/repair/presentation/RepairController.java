@@ -2,6 +2,8 @@ package ma.aabs.repair_management_system.repair.presentation;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import ma.aabs.repair_management_system.auth.service.impl.AuthService;
+import ma.aabs.repair_management_system.owner.service.impl.StoreContextService;
 import ma.aabs.repair_management_system.repair.dao.repo.ClientRepo;
 import ma.aabs.repair_management_system.repair.service.dto.ClientDTO;
 import ma.aabs.repair_management_system.repair.service.dto.DeviceNoteDTO;
@@ -32,8 +34,8 @@ public class RepairController {
     private final RepairService repairService;
     private final PaymentService paymentService;
     private final ClientRepo clientRepo;
-    private final ma.aabs.repair_management_system.owner.service.impl.StoreContextService storeContextService;
-    private final ma.aabs.repair_management_system.auth.service.impl.AuthService authService;
+    private final StoreContextService storeContextService;
+    private final AuthService authService;
 
     @GetMapping
     public String list(
